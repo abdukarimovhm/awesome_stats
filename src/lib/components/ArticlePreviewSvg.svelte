@@ -35,7 +35,69 @@
 	</text>
 	<line x1="28" y1="53" x2="112" y2="53" stroke={accent} stroke-width="4" />
 
-	{#if type === 'descriptive'}
+	{#if type === 'pandas-intro'}
+		<!-- Visual DataFrame -> Split-Apply-Combine thumbnail -->
+		<!-- Left: Mini DataFrame with Index + Boolean Mask + NaN -->
+		<rect x="28" y="76" width="168" height="140" fill="#ffffff" stroke="#232f3e" stroke-width="2" />
+		<rect x="28" y="76" width="168" height="24" fill="#232f3e" />
+		<text x="38" y="92" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700" fill="#ffffff">
+			idx  dept   sal   bon
+		</text>
+		{#each [
+			{ y: 100, dept: '#2074d5', hi: true, nan: false },
+			{ y: 123, dept: '#007faa', hi: true, nan: false },
+			{ y: 146, dept: '#7c5aed', hi: false, nan: true },
+			{ y: 169, dept: '#2074d5', hi: true, nan: false },
+			{ y: 192, dept: '#007faa', hi: false, nan: false }
+		] as row, idx}
+			<rect x="28" y={row.y} width="26" height="23" fill="#eef1f7" stroke="#cfd6d8" stroke-width="0.8" />
+			<rect
+				x="54"
+				y={row.y}
+				width="142"
+				height="23"
+				fill={row.hi ? 'rgba(32,116,213,0.1)' : '#ffffff'}
+				stroke="#cfd6d8"
+				stroke-width="0.8"
+			/>
+			<text x="41" y={row.y + 15} text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#5b43c9">
+				{idx}
+			</text>
+			<rect x="64" y={row.y + 7} width="9" height="9" fill={row.dept} stroke="#232f3e" stroke-width="0.8" />
+			<rect x="82" y={row.y + 8} width="32" height="6" fill="#232f3e" opacity={row.hi ? 0.75 : 0.25} />
+			<rect x="122" y={row.y + 8} width="26" height="6" fill="#232f3e" opacity={row.hi ? 0.75 : 0.25} />
+			{#if row.nan}
+				<text x="172" y={row.y + 15} text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" font-weight="700" fill="#df2a5d">
+					NaN
+				</text>
+			{:else}
+				<rect x="158" y={row.y + 8} width="24" height="6" fill="#007faa" opacity={row.hi ? 0.7 : 0.25} />
+			{/if}
+		{/each}
+
+		<!-- Arrow: groupby().agg() -->
+		<path d="M 208 146 L 254 146 M 246 139 L 255 146 L 246 153" stroke="#232f3e" stroke-width="2.5" fill="none" />
+		<text x="231" y="135" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#2074d5">
+			.groupby()
+		</text>
+
+		<!-- Right: Combined Group Summary + Horizontal Bars -->
+		<rect x="266" y="88" width="164" height="118" fill="#ffffff" stroke="#232f3e" stroke-width="2" />
+		<rect x="266" y="88" width="164" height="22" fill="#2074d5" />
+		<text x="276" y="103" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700" fill="#ffffff">
+			dept        mean($k)
+		</text>
+		{#each [
+			{ y: 126, label: 'Eng', w: 92, color: '#2074d5' },
+			{ y: 154, label: 'Prod', w: 78, color: '#007faa' },
+			{ y: 182, label: 'Des', w: 66, color: '#7c5aed' }
+		] as g}
+			<text x="276" y={g.y + 8} font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700" fill="#232f3e">
+				{g.label}
+			</text>
+			<rect x="316" y={g.y - 3} width={g.w} height="14" fill={g.color} stroke="#232f3e" stroke-width="1" />
+		{/each}
+	{:else if type === 'descriptive'}
 		<!-- Axis -->
 		<line x1="36" y1="162" x2="424" y2="162" stroke="#232f3e" stroke-width="1.4" />
 		<!-- Stacked cluster dots -->

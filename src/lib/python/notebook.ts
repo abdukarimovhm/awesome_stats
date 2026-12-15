@@ -6,6 +6,11 @@ import {
 	type DatasetId
 } from '$lib/stats/descriptive';
 import { DISTRIBUTIONS, type DistributionId } from '$lib/stats/distributions';
+import {
+	TEAM_ROWS,
+	type Department,
+	type NaStrategy
+} from '$lib/stats/pandasIntro';
 
 export interface NotebookCellSpec {
 	cell_type: 'markdown' | 'code';
@@ -440,6 +445,141 @@ ax2.legend()
 
 plt.tight_layout()
 plt.show()`
+		}
+	]);
+}
+
+/**
+ * Generates a complete, self-healing Lesson 0 (Intro to pandas) Jupyter Notebook.
+ */
+export function buildPandasIntroNotebook(opts?: {
+	selectedDepts?: Department[];
+	minSalary?: number;
+	naStrategy?: NaStrategy;
+}): NbFormatV4 {
+	const selectedDepts = opts?.selectedDepts ?? ['Engineering', 'Product', 'Design'];
+	const minSalary = opts?.minSalary ?? 115;
+	const naStrategy = opts?.naStrategy ?? 'skipna';
+	const deptsPy = '[' + selectedDepts.map((d) => `"${d}"`).join(', ') + ']';
+	const rawCsvUrl = githubRawUrl('data/team_compensation.csv');
+
+	const names = JSON.stringify(TEAM_ROWS.map((r) => r.name));
+	const depts = JSON.stringify(TEAM_ROWS.map((r) => r.dept));
+	const exps = JSON.stringify(TEAM_ROWS.map((r) => r.exp_yrs));
+	const sals = JSON.stringify(TEAM_ROWS.map((r) => r.salary_k));
+	const bonuses = '[' + TEAM_ROWS.map((r) => (r.bonus_k === null ? 'np.nan' : String(r.bonus_k))).join(', ') + ']';
+
+	return createNotebook([
+		{
+			cell_type: 'markdown',
+			source: `# Lesson 0: Intro to pandas for Python & Statistics Users
+
+Companion notebook from **Awesome Stats** (${githubRepoUrl()}), inspired by [Amazon MLU-Explain](https://mlu-explain.github.io/).
+
+- **Dataset:** \`data/team_compensation.csv\` (12 rows, 5 columns, including 2 realistic \`NaN\` bonus cells)
+- **Active Lab Filter:** \`dept in ${deptsPy}\`, \`salary_k >= ${minSalary}\`, \`naStrategy = "${naStrategy}"\``
+		},
+		{
+			cell_type: 'code',
+			source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+
+LOCAL_CSV = Path("..") / "data/team_compensation.csv"
+RAW_CSV_URL = "${rawCsvUrl}"
+
+if LOCAL_CSV.exists():
+    df = pd.read_csv(LOCAL_CSV)
+    print(f"Loaded local CSV: {LOCAL_CSV} ({df.shape[0]} rows x {df.shape[1]} cols)")
+else:
+    try:
+        df = pd.read_csv(RAW_CSV_URL)
+        print(f"Loaded GitHub CSV: {RAW_CSV_URL} ({df.shape[0]} rows x {df.shape[1]} cols)")
+    except Exception:
+        df = pd.DataFrame({
+            "name": ${names},
+            "dept": ${depts},
+            "exp_yrs": ${exps},
+            "salary_k": ${sals},
+            "bonus_k": ${bonuses},
+        })
+        print(f"Using built-in fallback DataFrame ({df.shape[0]} rows x {df.shape[1]} cols)")
+
+df`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 1. Anatomy: DataFrame, Series & Index
+
+A \`DataFrame\` is an ordered dictionary of aligned \`Series\` columns sharing one \`Index\`.`
+		},
+		{
+			cell_type: 'code',
+			source: `print("Shape :", df.shape)
+print("Index :", list(df.index))
+print("Dtypes:\\n", df.dtypes)
+df["salary_k"].describe().round(2)`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 2. Boolean Masks & \`.loc[rows, cols]\`
+
+Use bitwise \`&\`, \`|\`, \`~\` with parentheses around each condition (never Python \`and\` / \`or\`).`
+		},
+		{
+			cell_type: 'code',
+			source: `mask = df["dept"].isin(${deptsPy}) & (df["salary_k"] >= ${minSalary})
+print(f"Matched {int(mask.sum())} of {len(df)} rows")
+df.loc[mask, ["name", "dept", "exp_yrs", "salary_k"]]`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 3. Vectorized Columns with \`.assign()\` (Zero \`for\` Loops)`
+		},
+		{
+			cell_type: 'code',
+			source: `enriched = (
+    df.loc[mask]
+    .assign(
+        total_comp_k=lambda d: d["salary_k"] + d["bonus_k"].fillna(0),
+        salary_z=lambda d: ((d["salary_k"] - d["salary_k"].mean()) / d["salary_k"].std()).round(2),
+    )
+    .sort_values("salary_k", ascending=False)
+)
+enriched`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 4. Split -> Apply -> Combine with \`.groupby().agg()\``
+		},
+		{
+			cell_type: 'code',
+			source: `summary = (
+    df.loc[mask]
+    .groupby("dept")["salary_k"]
+    .agg(count="count", mean="mean", median="median", std="std")
+    .round(2)
+    .sort_values("mean", ascending=False)
+)
+summary`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 5. The \`NaN\` Trap: \`skipna=True\` vs. \`fillna(0)\` vs. \`fillna(median)\``
+		},
+		{
+			cell_type: 'code',
+			source: `print("Missing per column:", df.isna().sum().to_dict())
+
+pd.DataFrame({
+    "Strategy": ["skipna=True (default)", "fillna(0)", "fillna(median)"],
+    "Denominator (n)": [int(df["bonus_k"].count()), len(df), len(df)],
+    "Mean Bonus ($k)": [
+        round(df["bonus_k"].mean(), 2),
+        round(df["bonus_k"].fillna(0).mean(), 2),
+        round(df["bonus_k"].fillna(df["bonus_k"].median()).mean(), 2),
+    ],
+})`
 		}
 	]);
 }

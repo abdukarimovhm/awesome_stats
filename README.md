@@ -29,9 +29,10 @@ pnpm dev
 
 Every interactive lesson includes both live in-browser Python (Pyodide) **and** standalone Jupyter notebooks + CSV files:
 
+- `notebooks/00-intro-to-pandas.ipynb` — Lesson 0 (DataFrame Anatomy, Boolean Masks, Vectorized `.assign()`, Split–Apply–Combine `groupby()`, and `NaN` Handling)
 - `notebooks/01-descriptive-statistics.ipynb` — Lesson 1 (Center, Spread, Variance Squares, Tukey 1.5×IQR Fences, Z-Scores, 1D Anscombe Demo)
 - `notebooks/02-central-limit-theorem.ipynb` — Lesson 2 (Sampling Distributions, Standard Error, SciPy Shapiro-Wilk Verification)
-- `data/*.csv` — Clean CSV datasets (`startup_salaries.csv`, `espresso_shots.csv`, `support_tickets.csv`, `bootcamp_exams.csv`, `same_summary_twins.csv`, `ecommerce_orders.csv`)
+- `data/*.csv` — Clean CSV datasets (`team_compensation.csv`, `startup_salaries.csv`, `espresso_shots.csv`, `support_tickets.csv`, `bootcamp_exams.csv`, `same_summary_twins.csv`, `ecommerce_orders.csv`)
 
 Each notebook automatically loads `../data/<file>.csv` when cloned locally, or falls back to raw GitHub CSV / inline data so cells run cleanly in JupyterLab, VS Code, or Google Colab.
 

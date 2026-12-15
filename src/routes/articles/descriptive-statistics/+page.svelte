@@ -267,7 +267,9 @@
 			A Visual Introduction To Center, Spread, Outliers &amp; Shape — With Python &amp; pandas
 		</h2>
 		<h3 id="intro__date">
-			Lesson 1 &middot; Inspired by
+			Lesson 1 &middot;
+			<a href={`${base}/articles/intro-to-pandas/`}>&larr; Lesson 0: Intro to pandas</a>
+			&middot; Inspired by
 			<a href="https://mlu-explain.github.io/" target="_blank" rel="noreferrer">MLU-Explain</a>
 		</h3>
 

@@ -32,6 +32,21 @@ const TICKETS = [
 ];
 const EXAMS = [26, 30, 32, 34, 35, 37, 38, 40, 43, 77, 80, 82, 84, 85, 87, 88, 91, 94];
 
+const TEAM_COMP = [
+	['Amina', 'Engineering', 6, 138, 18],
+	['Ben', 'Engineering', 2, 96, 8],
+	['Chloe', 'Product', 5, 124, 14],
+	['Diego', 'Design', 3, 98, null],
+	['Elena', 'Engineering', 8, 156, 24],
+	['Farid', 'Product', 2, 92, 6],
+	['Grace', 'Design', 7, 128, 15],
+	['Hiro', 'Engineering', 4, 118, null],
+	['Ines', 'Product', 6, 134, 16],
+	['Jamal', 'Design', 1, 84, 5],
+	['Kira', 'Engineering', 5, 130, 15],
+	['Leo', 'Product', 4, 114, 11]
+];
+
 function standardizeToTarget(raw, targetMean = 50, targetStd = 16) {
 	const n = raw.length;
 	const mean = raw.reduce((a, b) => a + b, 0) / n;
@@ -110,6 +125,14 @@ writeFileSync(
 	['order_id,order_value', ...ORDERS.map((v, i) => `${i + 1},${v.toFixed(2)}`)].join('\n') + '\n'
 );
 
+writeFileSync(
+	resolve(DATA_DIR, 'team_compensation.csv'),
+	[
+		'name,dept,exp_yrs,salary_k,bonus_k',
+		...TEAM_COMP.map(([name, dept, exp, sal, bon]) => `${name},${dept},${exp},${sal},${bon === null ? '' : bon}`)
+	].join('\n') + '\n'
+);
+
 // ============================================================
 // 2. NBFORMAT V4.5 BUILDER
 // ============================================================
@@ -142,6 +165,117 @@ function makeNotebook(cells) {
 		})
 	};
 }
+
+// ============================================================
+// 2.5 LESSON 0 NOTEBOOK: INTRO TO PANDAS
+// ============================================================
+const nbPandasIntro = makeNotebook([
+	{
+		cell_type: 'markdown',
+		source: `# Lesson 0: Intro to pandas for Python & Statistics Users
+
+Companion notebook for **Awesome Stats** (${REPO_URL}), inspired by [Amazon MLU-Explain](https://mlu-explain.github.io/).
+
+- **Dataset in \`../data/\`:** \`team_compensation.csv\` (12 rows, 5 columns, with 2 realistic \`NaN\` bonus cells).`
+	},
+	{
+		cell_type: 'code',
+		source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+
+LOCAL_CSV = Path("..") / "data/team_compensation.csv"
+RAW_CSV_URL = "${RAW_BASE}/data/team_compensation.csv"
+
+if LOCAL_CSV.exists():
+    df = pd.read_csv(LOCAL_CSV)
+    print(f"Loaded local CSV: {LOCAL_CSV} ({df.shape[0]} rows x {df.shape[1]} cols)")
+else:
+    try:
+        df = pd.read_csv(RAW_CSV_URL)
+        print(f"Loaded GitHub CSV: {RAW_CSV_URL} ({df.shape[0]} rows x {df.shape[1]} cols)")
+    except Exception:
+        df = pd.DataFrame({
+            "name": ${JSON.stringify(TEAM_COMP.map((r) => r[0]))},
+            "dept": ${JSON.stringify(TEAM_COMP.map((r) => r[1]))},
+            "exp_yrs": ${JSON.stringify(TEAM_COMP.map((r) => r[2]))},
+            "salary_k": ${JSON.stringify(TEAM_COMP.map((r) => r[3]))},
+            "bonus_k": [${TEAM_COMP.map((r) => (r[4] === null ? 'np.nan' : String(r[4]))).join(', ')}],
+        })
+        print(f"Using built-in fallback DataFrame ({df.shape[0]} rows x {df.shape[1]} cols)")
+
+df`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 1. Anatomy: DataFrame, Series & Index`
+	},
+	{
+		cell_type: 'code',
+		source: `print("Shape :", df.shape)
+print("Index :", list(df.index))
+print("Dtypes:\\n", df.dtypes)
+df["salary_k"].describe().round(2)`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 2. Boolean Masks & \`.loc[rows, cols]\``
+	},
+	{
+		cell_type: 'code',
+		source: `mask = df["dept"].isin(["Engineering", "Product", "Design"]) & (df["salary_k"] >= 115)
+print(f"Matched {int(mask.sum())} of {len(df)} rows")
+df.loc[mask, ["name", "dept", "exp_yrs", "salary_k"]]`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 3. Vectorized Columns with \`.assign()\` (Zero \`for\` Loops)`
+	},
+	{
+		cell_type: 'code',
+		source: `enriched = (
+    df.loc[mask]
+    .assign(
+        total_comp_k=lambda d: d["salary_k"] + d["bonus_k"].fillna(0),
+        salary_z=lambda d: ((d["salary_k"] - d["salary_k"].mean()) / d["salary_k"].std()).round(2),
+    )
+    .sort_values("salary_k", ascending=False)
+)
+enriched`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 4. Split -> Apply -> Combine with \`.groupby().agg()\``
+	},
+	{
+		cell_type: 'code',
+		source: `summary = (
+    df.groupby("dept")["salary_k"]
+    .agg(count="count", mean="mean", median="median", std="std")
+    .round(2)
+    .sort_values("mean", ascending=False)
+)
+summary`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 5. The \`NaN\` Trap: \`skipna=True\` vs. \`fillna(0)\` vs. \`fillna(median)\``
+	},
+	{
+		cell_type: 'code',
+		source: `print("Missing per column:", df.isna().sum().to_dict())
+
+pd.DataFrame({
+    "Strategy": ["skipna=True (default)", "fillna(0)", "fillna(median)"],
+    "Denominator (n)": [int(df["bonus_k"].count()), len(df), len(df)],
+    "Mean Bonus ($k)": [
+        round(df["bonus_k"].mean(), 2),
+        round(df["bonus_k"].fillna(0).mean(), 2),
+        round(df["bonus_k"].fillna(df["bonus_k"].median()).mean(), 2),
+    ],
+})`
+	}
+]);
 
 // ============================================================
 // 3. LESSON 1 NOTEBOOK: DESCRIPTIVE STATISTICS
@@ -413,6 +547,10 @@ plt.show()`
 ]);
 
 writeFileSync(
+	resolve(NOTEBOOKS_DIR, '00-intro-to-pandas.ipynb'),
+	JSON.stringify(nbPandasIntro, null, 2) + '\n'
+);
+writeFileSync(
 	resolve(NOTEBOOKS_DIR, '01-descriptive-statistics.ipynb'),
 	JSON.stringify(nbDescriptive, null, 2) + '\n'
 );
@@ -421,4 +559,4 @@ writeFileSync(
 	JSON.stringify(nbClt, null, 2) + '\n'
 );
 
-console.log('Generated 6 CSV files in data/ and 2 Jupyter notebooks in notebooks/.');
+console.log('Generated 7 CSV files in data/ and 3 Jupyter notebooks in notebooks/.');

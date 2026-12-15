@@ -11,7 +11,15 @@ export interface ArticleMeta {
 	readingTime: string;
 	libraries: string[];
 	accent: string;
-	previewType: 'descriptive' | 'clt' | 'ab-test' | 'ci' | 'bootstrap' | 'simpson' | 'regression';
+	previewType:
+		| 'pandas-intro'
+		| 'descriptive'
+		| 'clt'
+		| 'ab-test'
+		| 'ci'
+		| 'bootstrap'
+		| 'simpson'
+		| 'regression';
 	notebookPath?: string;
 	csvFiles?: string[];
 }
@@ -45,6 +53,22 @@ export const TRACKS: { id: TrackId; label: string; description: string }[] = [
 ];
 
 export const ARTICLES: ArticleMeta[] = [
+	{
+		slug: 'intro-to-pandas',
+		lessonNumber: 0,
+		title: 'Intro to pandas: From Python Loops to DataFrames',
+		subtitle:
+			'A visual bridge for Python & stats learners: DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine groupby(), and the NaN trap.',
+		track: 'foundations',
+		trackLabel: 'Descriptive Foundations',
+		status: 'published',
+		readingTime: '8 min + interactive lab',
+		libraries: ['pandas', 'numpy'],
+		accent: '#2074d5',
+		previewType: 'pandas-intro',
+		notebookPath: 'notebooks/00-intro-to-pandas.ipynb',
+		csvFiles: ['data/team_compensation.csv']
+	},
 	{
 		slug: 'descriptive-statistics',
 		lessonNumber: 1,
