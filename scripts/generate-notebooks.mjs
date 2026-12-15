@@ -1,0 +1,424 @@
+#!/usr/bin/env node
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, '..');
+const DATA_DIR = resolve(ROOT, 'data');
+const NOTEBOOKS_DIR = resolve(ROOT, 'notebooks');
+
+const OWNER = 'abdukarimovhm';
+const REPO = 'awesome_stats';
+const BRANCH = 'main';
+const RAW_BASE = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}`;
+const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
+
+mkdirSync(DATA_DIR, { recursive: true });
+mkdirSync(NOTEBOOKS_DIR, { recursive: true });
+
+// ============================================================
+// 1. CANONICAL DATASETS (synced with src/lib/stats/descriptive.ts)
+// ============================================================
+const SALARIES = [
+	72, 78, 82, 85, 88, 90, 92, 94, 95, 98, 100, 102, 105, 108, 112, 116, 120, 126, 132, 335
+];
+const ESPRESSO = [
+	23.0, 24.5, 25.0, 26.0, 26.5, 27.0, 27.0, 27.5, 28.0, 28.0, 28.5, 28.5, 29.0, 29.5, 30.0, 30.5,
+	31.0, 32.0, 33.0
+];
+const TICKETS = [
+	1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0, 7.0, 8.5, 10.0, 12.0, 15.0, 19.0, 24.0, 34.0, 48.0
+];
+const EXAMS = [26, 30, 32, 34, 35, 37, 38, 40, 43, 77, 80, 82, 84, 85, 87, 88, 91, 94];
+
+function standardizeToTarget(raw, targetMean = 50, targetStd = 16) {
+	const n = raw.length;
+	const mean = raw.reduce((a, b) => a + b, 0) / n;
+	const variance = raw.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (n - 1);
+	const std = Math.sqrt(variance);
+	return raw.map((v) => Number((targetMean + ((v - mean) / std) * targetStd).toFixed(2)));
+}
+
+const TWINS_A = standardizeToTarget(
+	[22, 31, 36, 40, 43, 46, 48, 49, 50, 50, 51, 52, 54, 57, 60, 64, 69, 78]
+);
+const TWINS_B = standardizeToTarget(
+	[28, 30, 31, 32, 33, 34, 35, 36, 38, 62, 64, 65, 66, 67, 68, 69, 70, 72]
+);
+const TWINS_C = standardizeToTarget(
+	[38, 40, 41, 42, 43, 44, 45, 45, 46, 46, 47, 48, 49, 50, 51, 53, 55, 118]
+);
+
+// Deterministic Mulberry32 PRNG for reproducible ecommerce_orders.csv
+function mulberry32(seed) {
+	let a = seed >>> 0;
+	return () => {
+		a |= 0;
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+const rand = mulberry32(42);
+const ORDERS = [];
+while (ORDERS.length < 2000) {
+	const u = Math.max(1e-9, 1 - rand());
+	const val = -22 * Math.log(u);
+	if (val <= 100) ORDERS.push(Number(val.toFixed(2)));
+}
+
+// Write CSVs
+writeFileSync(
+	resolve(DATA_DIR, 'startup_salaries.csv'),
+	[
+		'employee_id,role_group,salary_k',
+		...SALARIES.map((v, i) => `${i + 1},${i === SALARIES.length - 1 ? 'executive' : 'team'},${v}`)
+	].join('\n') + '\n'
+);
+
+writeFileSync(
+	resolve(DATA_DIR, 'espresso_shots.csv'),
+	['shot_id,shot_sec', ...ESPRESSO.map((v, i) => `${i + 1},${v.toFixed(1)}`)].join('\n') + '\n'
+);
+
+writeFileSync(
+	resolve(DATA_DIR, 'support_tickets.csv'),
+	[
+		'ticket_id,severity,resolve_hrs',
+		...TICKETS.map((v, i) => `${i + 1},${v >= 30 ? 'escalation' : 'standard'},${v.toFixed(1)}`)
+	].join('\n') + '\n'
+);
+
+writeFileSync(
+	resolve(DATA_DIR, 'bootcamp_exams.csv'),
+	['student_id,exam_score', ...EXAMS.map((v, i) => `${i + 1},${v}`)].join('\n') + '\n'
+);
+
+writeFileSync(
+	resolve(DATA_DIR, 'same_summary_twins.csv'),
+	[
+		'obs_id,A_symmetric,B_bimodal,C_outlier',
+		...TWINS_A.map((a, i) => `${i + 1},${a.toFixed(2)},${TWINS_B[i].toFixed(2)},${TWINS_C[i].toFixed(2)}`)
+	].join('\n') + '\n'
+);
+
+writeFileSync(
+	resolve(DATA_DIR, 'ecommerce_orders.csv'),
+	['order_id,order_value', ...ORDERS.map((v, i) => `${i + 1},${v.toFixed(2)}`)].join('\n') + '\n'
+);
+
+// ============================================================
+// 2. NBFORMAT V4.5 BUILDER
+// ============================================================
+function toLines(text) {
+	const raw = text.replace(/\r\n/g, '\n').split('\n');
+	return raw.map((line, idx) => (idx < raw.length - 1 ? `${line}\n` : line));
+}
+
+function makeNotebook(cells) {
+	return {
+		nbformat: 4,
+		nbformat_minor: 5,
+		metadata: {
+			kernelspec: { display_name: 'Python 3', language: 'python', name: 'python3' },
+			language_info: { name: 'python', version: '3.11' }
+		},
+		cells: cells.map((cell, idx) => {
+			const id = `cell-${String(idx + 1).padStart(2, '0')}`;
+			if (cell.cell_type === 'markdown') {
+				return { cell_type: 'markdown', id, metadata: {}, source: toLines(cell.source) };
+			}
+			return {
+				cell_type: 'code',
+				id,
+				execution_count: null,
+				metadata: {},
+				outputs: [],
+				source: toLines(cell.source)
+			};
+		})
+	};
+}
+
+// ============================================================
+// 3. LESSON 1 NOTEBOOK: DESCRIPTIVE STATISTICS
+// ============================================================
+const nbDescriptive = makeNotebook([
+	{
+		cell_type: 'markdown',
+		source: `# Lesson 1: Descriptive Statistics — Center, Spread & Shape
+
+Companion notebook for **Awesome Stats** (${REPO_URL}), inspired by [Amazon MLU-Explain](https://mlu-explain.github.io/).
+
+- **Datasets in \`../data/\`:** \`startup_salaries.csv\`, \`espresso_shots.csv\`, \`support_tickets.csv\`, \`bootcamp_exams.csv\`, \`same_summary_twins.csv\`
+- Every loader below automatically uses the local \`../data/\` CSV if you cloned the repo, or falls back to GitHub raw CSV / inline data so cells work anywhere (JupyterLab, VS Code, or Google Colab).`
+	},
+	{
+		cell_type: 'code',
+		source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+LOCAL_CSV = Path("..") / "data/startup_salaries.csv"
+RAW_CSV_URL = "${RAW_BASE}/data/startup_salaries.csv"
+INLINE_FALLBACK = [${SALARIES.join(', ')}]
+
+if LOCAL_CSV.exists():
+    df = pd.read_csv(LOCAL_CSV)
+    print(f"Loaded local CSV: {LOCAL_CSV} ({len(df)} rows)")
+else:
+    try:
+        df = pd.read_csv(RAW_CSV_URL)
+        print(f"Loaded GitHub CSV: {RAW_CSV_URL} ({len(df)} rows)")
+    except Exception:
+        df = pd.DataFrame({"salary_k": INLINE_FALLBACK})
+        print(f"Using built-in fallback dataset ({len(df)} rows)")
+
+s = df["salary_k"]
+df.head()`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 1. Quick Overview with \`.describe()\``
+	},
+	{
+		cell_type: 'code',
+		source: `s.describe().round(2).to_frame(name="salary_k_summary")`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 2. Center: Mean vs. Median & Seesaw Balance Law
+
+The sample mean $\\bar{x}$ is the balance fulcrum where signed distances sum to zero: $\\sum (x_i - \\bar{x}) = 0$.`
+	},
+	{
+		cell_type: 'code',
+		source: `mean_val = s.mean()
+median_val = s.median()
+trimmed_10 = s.sort_values().iloc[int(len(s) * 0.1) : int(len(s) * 0.9)].mean()
+
+print(f"Sum of (x - mean) [seesaw balance]: {(s - mean_val).sum():+.6f}")
+print(f"Mean (sensitive to outliers)      : {mean_val:.2f} $k")
+print(f"Median (50th percentile)          : {median_val:.2f} $k")
+print(f"Mean - Median gap                 : {mean_val - median_val:+.2f} $k")
+print(f"10% Trimmed Mean                  : {trimmed_10:.2f} $k")`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 3. Spread: Variance Squares, \`ddof=1\` vs. \`ddof=0\`, IQR & MAD`
+	},
+	{
+		cell_type: 'code',
+		source: `sq_dev = (s - s.mean()) ** 2
+max_share = 100 * sq_dev.max() / sq_dev.sum()
+
+q1, med, q3 = s.quantile([0.25, 0.50, 0.75])
+iqr_val = q3 - q1
+mad_val = (s - med).abs().median()
+
+print(f"Largest single point accounts for {max_share:.1f}% of total variance!")
+
+pd.DataFrame({
+    "Spread Metric": [
+        "Sample Std (pandas ddof=1)",
+        "Population Std (NumPy ddof=0)",
+        "IQR (Q3 - Q1)",
+        "MAD",
+        "Skewness",
+    ],
+    "Value": [
+        round(s.std(ddof=1), 2),
+        round(float(np.std(s, ddof=0)), 2),
+        round(iqr_val, 2),
+        round(mad_val, 2),
+        round(s.skew(), 3),
+    ],
+})`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 4. Tukey 1.5×IQR Outlier Detection & Sensitivity Comparison`
+	},
+	{
+		cell_type: 'code',
+		source: `lower_fence = q1 - 1.5 * iqr_val
+upper_fence = q3 + 1.5 * iqr_val
+is_outlier = (s < lower_fence) | (s > upper_fence)
+clean = s[~is_outlier]
+
+print(f"Tukey fences: [{lower_fence:.2f}, {upper_fence:.2f}] -> {int(is_outlier.sum())} outlier(s) flagged")
+
+pd.DataFrame({
+    "Metric": ["Count", "Mean", "Median", "Std Dev", "IQR", "Skewness"],
+    "All Rows": [len(s), round(s.mean(), 2), round(med, 2), round(s.std(), 2), round(iqr_val, 2), round(s.skew(), 2)],
+    "Without Outliers": [
+        len(clean),
+        round(clean.mean(), 2),
+        round(clean.median(), 2),
+        round(clean.std(), 2),
+        round(clean.quantile(0.75) - clean.quantile(0.25), 2),
+        round(clean.skew(), 2),
+    ],
+})`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 5. Z-Scores & Histogram + Box Plot`
+	},
+	{
+		cell_type: 'code',
+		source: `df_z = df.assign(
+    z_score=((s - s.mean()) / s.std(ddof=1)).round(2),
+    is_outlier=is_outlier,
+)
+print(df_z.sort_values("z_score", ascending=False).head(6).to_string(index=False))
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 4.2), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+ax1.hist(s, bins=14, color="#ff9900", edgecolor="#232f3e", alpha=0.8)
+ax1.axvline(s.mean(), color="#df2a5d", linestyle="--", linewidth=2, label=f"Mean = {s.mean():.1f}")
+ax1.axvline(s.median(), color="#007faa", linewidth=2, label=f"Median = {s.median():.1f}")
+ax1.legend()
+ax1.set_title("Startup Team Salaries ($k)")
+
+ax2.boxplot(s, vert=False, patch_artist=True, boxprops=dict(facecolor="#7c5aed33", edgecolor="#232f3e"))
+ax2.set_xlabel("salary_k")
+plt.tight_layout()
+plt.show()`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 6. When Mean & Std Alone Lie (1D Anscombe Demo)`
+	},
+	{
+		cell_type: 'code',
+		source: `TWINS_LOCAL = Path("..") / "data/same_summary_twins.csv"
+TWINS_URL = "${RAW_BASE}/data/same_summary_twins.csv"
+
+if TWINS_LOCAL.exists():
+    twins = pd.read_csv(TWINS_LOCAL).drop(columns=["obs_id"], errors="ignore")
+else:
+    try:
+        twins = pd.read_csv(TWINS_URL).drop(columns=["obs_id"], errors="ignore")
+    except Exception:
+        twins = pd.DataFrame({
+            "A_symmetric": [${TWINS_A.join(', ')}],
+            "B_bimodal": [${TWINS_B.join(', ')}],
+            "C_outlier": [${TWINS_C.join(', ')}],
+        })
+
+pd.DataFrame({
+    "mean": twins.mean().round(2),
+    "std": twins.std().round(2),
+    "median": twins.median().round(2),
+    "IQR": (twins.quantile(0.75) - twins.quantile(0.25)).round(2),
+    "skew": twins.skew().round(2),
+})`
+	}
+]);
+
+// ============================================================
+// 4. LESSON 2 NOTEBOOK: CENTRAL LIMIT THEOREM
+// ============================================================
+const nbClt = makeNotebook([
+	{
+		cell_type: 'markdown',
+		source: `# Lesson 2: The Central Limit Theorem & Sampling Distributions
+
+Companion notebook for **Awesome Stats** (${REPO_URL}), inspired by [Amazon MLU-Explain](https://mlu-explain.github.io/).
+
+- **Dataset in \`../data/\`:** \`ecommerce_orders.csv\` (2,000 right-skewed order values, with automatic simulated fallback).`
+	},
+	{
+		cell_type: 'code',
+		source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy import stats
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(42)
+LOCAL_CSV = Path("..") / "data/ecommerce_orders.csv"
+RAW_CSV_URL = "${RAW_BASE}/data/ecommerce_orders.csv"
+
+if LOCAL_CSV.exists():
+    df = pd.read_csv(LOCAL_CSV)
+    print(f"Loaded local CSV: {LOCAL_CSV} ({len(df)} rows)")
+else:
+    try:
+        df = pd.read_csv(RAW_CSV_URL)
+        print(f"Loaded GitHub CSV: {RAW_CSV_URL} ({len(df)} rows)")
+    except Exception:
+        raw = rng.exponential(scale=22, size=15_000)
+        df = pd.DataFrame({"order_value": raw[raw <= 100][:10_000]})
+        print(f"Using simulated fallback dataset ({len(df)} rows)")
+
+df["order_value"].describe().round(2).to_frame()`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 1. Simulate Repeated Sampling & Verify $\\bar{X}_n \\approx \\mathcal{N}(\\mu, \\sigma/\\sqrt{n})$`
+	},
+	{
+		cell_type: 'code',
+		source: `n = 30
+k = 1000
+
+values = df["order_value"].to_numpy()
+draws = rng.choice(values, size=(k, n), replace=True)
+sample_means = pd.Series(draws.mean(axis=1), name="sample_mean")
+
+mu = df["order_value"].mean()
+sigma = df["order_value"].std(ddof=0)
+theoretical_se = sigma / np.sqrt(n)
+_, shapiro_p = stats.shapiro(sample_means.iloc[:500])
+
+pd.DataFrame({
+    "Quantity": ["Mean", "Standard Error (σ/√n)", "Skewness", "Shapiro-Wilk p-value"],
+    "Theoretical CLT": [round(mu, 2), round(theoretical_se, 2), 0.00, "> 0.05 (Normal)"],
+    f"Empirical ({k} draws)": [
+        round(sample_means.mean(), 2),
+        round(sample_means.std(ddof=1), 2),
+        round(sample_means.skew(), 3),
+        round(shapiro_p, 4),
+    ],
+})`
+	},
+	{
+		cell_type: 'markdown',
+		source: `## 2. Visualize Population vs. Sampling Distribution`
+	},
+	{
+		cell_type: 'code',
+		source: `fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 5), sharex=True)
+
+ax1.hist(values, bins=35, density=True, color="#ff9900", alpha=0.6, edgecolor="#232f3e")
+ax1.axvline(mu, color="#232f3e", linestyle="--", label=f"Population μ = {mu:.1f}")
+ax1.set_title("1. Skewed E-Commerce Order Values")
+ax1.legend()
+
+ax2.hist(sample_means, bins=35, density=True, color="#007faa", alpha=0.7, edgecolor="#232f3e")
+x_grid = np.linspace(0, 100, 300)
+ax2.plot(x_grid, stats.norm.pdf(x_grid, mu, theoretical_se), color="#df2a5d", linestyle="--", linewidth=2.5, label=f"Normal N(μ, σ/√{n})")
+ax2.set_title(f"2. Sampling Distribution of Sample Mean (n={n}, {k} draws)")
+ax2.set_xlabel("Order value ($)")
+ax2.legend()
+
+plt.tight_layout()
+plt.show()`
+	}
+]);
+
+writeFileSync(
+	resolve(NOTEBOOKS_DIR, '01-descriptive-statistics.ipynb'),
+	JSON.stringify(nbDescriptive, null, 2) + '\n'
+);
+writeFileSync(
+	resolve(NOTEBOOKS_DIR, '02-central-limit-theorem.ipynb'),
+	JSON.stringify(nbClt, null, 2) + '\n'
+);
+
+console.log('Generated 6 CSV files in data/ and 2 Jupyter notebooks in notebooks/.');
