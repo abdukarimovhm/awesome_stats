@@ -3,10 +3,12 @@
 	import { base } from '$app/paths';
 	import { annotate } from 'rough-notation';
 	import { ARTICLES } from '$lib/data/articles';
+	import { MLU_ARTICLES } from '$lib/data/mluArticles';
 	import ArticlePreviewSvg from '$lib/components/ArticlePreviewSvg.svelte';
 
 	let subtitleEl: HTMLHeadingElement | undefined = $state();
 	let segueEl: HTMLParagraphElement | undefined = $state();
+	let mluSegueEl: HTMLParagraphElement | undefined = $state();
 
 	const publishedArticles = ARTICLES.filter((a) => a.status === 'published');
 	const plannedArticles = ARTICLES.filter((a) => a.status === 'planned');
@@ -33,15 +35,27 @@
 				})
 			: null;
 
+		const a3 = mluSegueEl
+			? annotate(mluSegueEl, {
+					type: 'underline',
+					color: 'rgba(252, 106, 73, 0.55)',
+					strokeWidth: 1.5,
+					iterations: 2,
+					animationDuration: 900
+				})
+			: null;
+
 		const timer = setTimeout(() => {
 			a1?.show();
 			a2?.show();
+			a3?.show();
 		}, 450);
 
 		return () => {
 			clearTimeout(timer);
 			a1?.remove();
 			a2?.remove();
+			a3?.remove();
 		};
 	});
 </script>
@@ -101,8 +115,17 @@
 								target="_blank"
 								rel="noreferrer"
 								class="inline-ref">aws-samples/aws-mlu-explain</a
-							>), built fresh to connect statistical intuition to everyday Python workflows.
+							>) — and also hosts all <strong>{MLU_ARTICLES.length} interactive MLU-Explain ML essays</strong>
+							below under CC-BY-SA-4.0 so you can go seamlessly from statistics to machine learning.
 						</p>
+						<div class="hero-jump-links">
+							<a href="#articles-section" class="jump-pill">
+								Statistics &amp; Python ({publishedArticles.length}) &darr;
+							</a>
+							<a href="#mlu-section" class="jump-pill jump-pill--secondary">
+								ML Concepts via MLU-Explain ({MLU_ARTICLES.length}) &darr;
+							</a>
+						</div>
 					</div>
 
 					<!-- Right Editorial Whiteboard Illustration (mirrors mlu-drawing-transparent.png) -->
@@ -188,7 +211,7 @@
 
 		<!-- Published Articles (MLU-Explain 2-column spacious flat grid) -->
 		<section id="articles-section">
-			<p class="section-segue" bind:this={segueEl}>Explore Published Articles...</p>
+			<p class="section-segue" bind:this={segueEl}>Explore Statistics &amp; Python Articles...</p>
 
 			<div class="articles-container">
 				{#each publishedArticles as article (article.slug)}
@@ -213,7 +236,7 @@
 
 			<!-- Understated Curriculum Roadmap for Upcoming Articles -->
 			<div class="upcoming-block">
-				<p class="upcoming-title">Planned Next in the Series</p>
+				<p class="upcoming-title">Planned Next in the Statistics Series</p>
 				<ul class="upcoming-list">
 					{#each plannedArticles as item}
 						<li>
@@ -225,18 +248,110 @@
 				</ul>
 			</div>
 
+			<!-- Hosted Amazon MLU-Explain Machine Learning Collection (CC-BY-SA-4.0 / MIT-0) -->
+			<div id="mlu-section" class="mlu-collection">
+				<div class="mlu-header">
+					<p class="section-segue" bind:this={mluSegueEl}>
+						Machine Learning Concepts (via Amazon MLU-Explain)...
+					</p>
+					<p class="mlu-intro">
+						All {MLU_ARTICLES.length} visual essays created by
+						<a
+							href="https://aws.amazon.com/machine-learning/mlu/"
+							target="_blank"
+							rel="noreferrer"
+							class="inline-link">Amazon Machine Learning University</a
+						>
+						(<a
+							href="https://github.com/aws-samples/aws-mlu-explain"
+							target="_blank"
+							rel="noreferrer"
+							class="inline-link">aws-samples/aws-mlu-explain</a
+						>), hosted directly here under
+						<a
+							href="https://creativecommons.org/licenses/by-sa/4.0/"
+							target="_blank"
+							rel="noreferrer"
+							class="inline-link">CC-BY-SA 4.0</a
+						>
+						(article content) &amp;
+						<a
+							href={`${base}/mlu/licenses/LICENSE-SAMPLECODE`}
+							data-sveltekit-reload
+							target="_blank"
+							rel="noreferrer"
+							class="inline-link">MIT-0</a
+						>
+						(sample code). Modifications from the upstream builds: Google Analytics tracking removed and a return-to-home navigation pill added.
+					</p>
+				</div>
+
+				<div class="articles-container">
+					{#each MLU_ARTICLES as article (article.slug)}
+						<div class="article-card">
+							<a
+								href={`${base}/mlu/${article.slug}/index.html`}
+								data-sveltekit-reload
+								class="imgBx mlu-thumb-box"
+							>
+								<img
+									src={`${base}/${article.thumbnail}`}
+									alt={article.thumbnailAlt}
+									loading="lazy"
+									class="mlu-thumb-img"
+								/>
+							</a>
+							<div class="content">
+								<p class="article-kicker article-kicker--mlu">
+									MLU-EXPLAIN &middot; {article.category.toUpperCase()}
+								</p>
+								<h2 class="mlu-article-title">{article.title}</h2>
+								<p class="mlu-article-authors">By {article.authors}</p>
+								<p class="article-description">{article.description}</p>
+								<a
+									href={`${base}/mlu/${article.slug}/index.html`}
+									data-sveltekit-reload
+									class="content-button"
+								>
+									Dive In.
+								</a>
+							</div>
+						</div>
+					{/each}
+				</div>
+			</div>
+
 			<footer class="home-attribution">
 				<p>
-					<strong>Attribution:</strong> Awesome Stats is an independent open-source statistics
-					project modeled on the visual essay format of
+					<strong>Attribution &amp; Licenses:</strong> Original statistics essays, Python/Pyodide labs,
+					and companion notebooks are part of <strong>Awesome Stats</strong>, inspired by
 					<a href="https://mlu-explain.github.io/" target="_blank" rel="noreferrer">MLU-Explain</a>
-					(<a
+					and Brown University's
+					<a href="https://seeing-theory.brown.edu/" target="_blank" rel="noreferrer"
+						>Seeing Theory</a
+					>. The {MLU_ARTICLES.length} Machine Learning visual essays hosted under <code>/mlu/</code> are
+					&copy; 2021 Amazon.com, Inc. or its affiliates (<a
 						href="https://github.com/aws-samples/aws-mlu-explain"
 						target="_blank"
 						rel="noreferrer">aws-samples/aws-mlu-explain</a
-					>, MIT-0 code &amp; CC-BY-SA-4.0 docs) and Brown University's
-					<a href="https://seeing-theory.brown.edu/" target="_blank" rel="noreferrer"
-						>Seeing Theory</a
+					>), redistributed under
+					<a
+						href="https://creativecommons.org/licenses/by-sa/4.0/"
+						target="_blank"
+						rel="noreferrer">CC-BY-SA-4.0</a
+					>
+					(documentation) and MIT-0 (sample code) — see bundled
+					<a href={`${base}/mlu/licenses/LICENSE-SUMMARY`} data-sveltekit-reload target="_blank" rel="noreferrer"
+						>LICENSE-SUMMARY</a
+					>,
+					<a href={`${base}/mlu/licenses/LICENSE`} data-sveltekit-reload target="_blank" rel="noreferrer"
+						>LICENSE</a
+					>, and
+					<a
+						href={`${base}/mlu/licenses/THIRD-PARTY-LICENSES`}
+						data-sveltekit-reload
+						target="_blank"
+						rel="noreferrer">THIRD-PARTY-LICENSES</a
 					>.
 				</p>
 			</footer>
@@ -355,6 +470,35 @@
 		font-size: 0.8em;
 		color: #232f3e;
 		text-decoration: underline;
+	}
+
+	.hero-jump-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.25rem;
+	}
+
+	.jump-pill {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 600;
+		color: #232f3e;
+		text-decoration: none;
+		padding: 0.45rem 0.85rem;
+		border: 1px solid #232f3e;
+		background: rgba(252, 106, 73, 0.16);
+		transition: transform 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.jump-pill--secondary {
+		background: #ffffff;
+	}
+
+	.jump-pill:hover {
+		transform: translateY(-1px);
+		box-shadow: 3px 3px 0 rgba(252, 106, 73, 0.45);
 	}
 
 	#image-container {
@@ -506,6 +650,68 @@
 		font-size: 12px;
 		opacity: 0.65;
 		margin-left: 0.3rem;
+	}
+
+	/* MLU-Explain hosted ML collection */
+	.mlu-collection {
+		margin-top: 5.5rem;
+		padding-top: 3rem;
+		border-top: 2px solid rgba(35, 47, 62, 0.18);
+	}
+
+	.mlu-header {
+		margin-bottom: 2.5rem;
+	}
+
+	.mlu-header .section-segue {
+		margin-bottom: 0.9rem;
+	}
+
+	.mlu-intro {
+		font-size: 16px;
+		line-height: 1.65;
+		color: #465464;
+		max-width: 78ch;
+		margin: 0;
+	}
+
+	.inline-link {
+		color: #232f3e;
+		font-weight: 600;
+		text-decoration: underline;
+	}
+
+	.mlu-thumb-box {
+		border: 1.5px solid rgba(35, 47, 62, 0.18);
+		background: #ffffff;
+		overflow: hidden;
+		aspect-ratio: 16 / 10;
+	}
+
+	.mlu-thumb-img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.article-kicker--mlu {
+		color: #007faa;
+	}
+
+	.mlu-article-title {
+		font-family: var(--font-heavy);
+		font-size: 1.45rem;
+		line-height: 1.25;
+		color: #232f3e;
+		margin: 0 0 0.25rem;
+	}
+
+	.mlu-article-authors {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		color: #5b6a7a;
+		margin: 0 0 0.65rem;
 	}
 
 	.home-attribution {

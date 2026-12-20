@@ -6,16 +6,35 @@ Interactive scrollytelling essays for statistics that pair visual intuition dire
 
 ## Interactive Lessons
 
-- **Lesson 0 — [Intro to pandas: From Python Loops to DataFrames](https://abdukarimovhm.github.io/awesome_stats/articles/intro-to-pandas)** — DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine `groupby()`, and handling `NaN`s.
-- **Lesson 1 — [Descriptive Statistics: Center, Spread & Shape](https://abdukarimovhm.github.io/awesome_stats/articles/descriptive-statistics)** — Drag outliers in real time and watch mean, median, standard deviation, IQR, and Tukey fences respond alongside `.describe()` and `.quantile()`.
-- **Lesson 2 — [The Central Limit Theorem](https://abdukarimovhm.github.io/awesome_stats/articles/central-limit-theorem)** — Explore why sample means of skewed real-world data converge to a bell curve and verify it with `pandas` and `scipy.stats`.
+### Statistics + Python & pandas (Original)
 
-## Inspiration & Attributions
+- **Lesson 0 — [Intro to pandas: From Python Loops to DataFrames](https://abdukarimovhm.github.io/awesome_stats/articles/intro-to-pandas/)** — DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine `groupby()`, and handling `NaN`s.
+- **Lesson 1 — [Descriptive Statistics: Center, Spread & Shape](https://abdukarimovhm.github.io/awesome_stats/articles/descriptive-statistics/)** — Drag outliers in real time and watch mean, median, standard deviation, IQR, and Tukey fences respond alongside `.describe()` and `.quantile()`.
+- **Lesson 2 — [The Central Limit Theorem](https://abdukarimovhm.github.io/awesome_stats/articles/central-limit-theorem/)** — Explore why sample means of skewed real-world data converge to a bell curve and verify it with `pandas` and `scipy.stats`.
 
-This project is built from scratch with a modern static architecture, directly inspired by:
+### Machine Learning Concepts (via Amazon MLU-Explain)
 
-- **[Amazon MLU-Explain](https://mlu-explain.github.io/)** ([`aws-samples/aws-mlu-explain`](https://github.com/aws-samples/aws-mlu-explain)) — for pioneering the clean Svelte + D3 scrollytelling format for ML/data science education (sample code MIT-0, documentation CC-BY-SA-4.0).
-- **[Seeing Theory](https://seeing-theory.brown.edu/)** (Brown University) — for visual intuition around probability and statistical inference.
+All 14 interactive visual ML essays from [Amazon MLU-Explain](https://mlu-explain.github.io/) ([`aws-samples/aws-mlu-explain`](https://github.com/aws-samples/aws-mlu-explain)) are hosted directly under `static/mlu/`:
+
+- [Neural Networks](https://abdukarimovhm.github.io/awesome_stats/mlu/neural-networks/index.html)
+- [Equality of Odds](https://abdukarimovhm.github.io/awesome_stats/mlu/equality-of-odds/index.html)
+- [Logistic Regression](https://abdukarimovhm.github.io/awesome_stats/mlu/logistic-regression/index.html)
+- [Linear Regression](https://abdukarimovhm.github.io/awesome_stats/mlu/linear-regression/index.html)
+- [Reinforcement Learning](https://abdukarimovhm.github.io/awesome_stats/mlu/reinforcement-learning/index.html)
+- [ROC & AUC](https://abdukarimovhm.github.io/awesome_stats/mlu/roc-auc/index.html)
+- [Cross-Validation](https://abdukarimovhm.github.io/awesome_stats/mlu/cross-validation/index.html)
+- [Train, Test, and Validation Sets](https://abdukarimovhm.github.io/awesome_stats/mlu/train-test-validation/index.html)
+- [Precision & Recall](https://abdukarimovhm.github.io/awesome_stats/mlu/precision-recall/index.html)
+- [Random Forest](https://abdukarimovhm.github.io/awesome_stats/mlu/random-forest/index.html)
+- [Decision Trees](https://abdukarimovhm.github.io/awesome_stats/mlu/decision-tree/index.html)
+- [The Bias–Variance Tradeoff](https://abdukarimovhm.github.io/awesome_stats/mlu/bias-variance/index.html)
+- [Double Descent: A Visual Introduction](https://abdukarimovhm.github.io/awesome_stats/mlu/double-descent/index.html)
+- [Double Descent: A Mathematical Explanation](https://abdukarimovhm.github.io/awesome_stats/mlu/double-descent2/index.html)
+
+## Inspiration, Attributions & Licenses
+
+- **[Amazon MLU-Explain](https://mlu-explain.github.io/)** ([`aws-samples/aws-mlu-explain`](https://github.com/aws-samples/aws-mlu-explain)) — Copyright 2021 Amazon.com, Inc. or its affiliates. The 14 ML visual essays bundled in `static/mlu/` are redistributed under [CC-BY-SA-4.0](https://creativecommons.org/licenses/by-sa/4.0/) (documentation/article content) and MIT-0 (sample code). Bundled license files live in `static/mlu/licenses/` (`LICENSE`, `LICENSE-SAMPLECODE`, `LICENSE-SUMMARY`, `THIRD-PARTY-LICENSES`). Modifications made to the upstream static builds: Google Analytics tracking tags removed and a floating "← Awesome Stats" navigation & attribution bar added.
+- **[Seeing Theory](https://seeing-theory.brown.edu/)** (Brown University) — inspiration for visual intuition around probability and statistical inference.
 
 ## Stack
 
