@@ -1,6 +1,14 @@
 # Awesome Stats — Visual Statistics + Python & pandas
 
-Interactive scrollytelling essays for statistics that connect visual intuition directly to idiomatic Python (`pandas`, `numpy`, `scipy.stats`), with an opt-in in-browser Python sandbox powered by Pyodide.
+**Live Site:** [abdukarimovhm.github.io/awesome_stats](https://abdukarimovhm.github.io/awesome_stats/)
+
+Interactive scrollytelling essays for statistics that pair visual intuition directly with idiomatic Python (`pandas`, `numpy`, `scipy.stats`). Every lesson features reactive D3 visualizations synced to scroll steps and sliders, an opt-in in-browser Python sandbox powered by Pyodide, and downloadable companion Jupyter notebooks + CSV datasets.
+
+## Interactive Lessons
+
+- **Lesson 0 — [Intro to pandas: From Python Loops to DataFrames](https://abdukarimovhm.github.io/awesome_stats/articles/intro-to-pandas)** — DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine `groupby()`, and handling `NaN`s.
+- **Lesson 1 — [Descriptive Statistics: Center, Spread & Shape](https://abdukarimovhm.github.io/awesome_stats/articles/descriptive-statistics)** — Drag outliers in real time and watch mean, median, standard deviation, IQR, and Tukey fences respond alongside `.describe()` and `.quantile()`.
+- **Lesson 2 — [The Central Limit Theorem](https://abdukarimovhm.github.io/awesome_stats/articles/central-limit-theorem)** — Explore why sample means of skewed real-world data converge to a bell curve and verify it with `pandas` and `scipy.stats`.
 
 ## Inspiration & Attributions
 
@@ -44,22 +52,11 @@ pnpm run notebooks
 
 ## GitHub Pages Deployment (`github.io`)
 
-This project is pre-configured for **GitHub Pages** via `.github/workflows/deploy.yml` and `@sveltejs/adapter-static`:
+This site is automatically built and deployed to **GitHub Pages** on every push to `main` via `.github/workflows/deploy.yml` and `@sveltejs/adapter-static`:
 
-- **Live URL (project site):** `https://abdukarimovhm.github.io/awesome_stats/`
+- **Live URL:** [https://abdukarimovhm.github.io/awesome_stats/](https://abdukarimovhm.github.io/awesome_stats/)
 - **Subpath routing:** `svelte.config.js` reads `BASE_PATH` (automatically set to `/awesome_stats` in GitHub Actions, or empty for `*.github.io` root repos and local development).
 - **Jekyll bypass:** `static/.nojekyll` is copied into `build/.nojekyll` so SvelteKit's `_app/` bundles are served cleanly.
-
-To publish for the first time:
-
-```bash
-git init -b main
-git add .
-git commit -m "Initial Awesome Stats release"
-gh repo create abdukarimovhm/awesome_stats --public --source=. --push
-```
-
-Then in GitHub: **Settings → Pages → Build and deployment → Source → GitHub Actions** (the workflow deploys automatically on every push to `main`).
 
 ## Type Check & Static Build
 
