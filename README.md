@@ -1,8 +1,8 @@
 # Awesome Stats — Visual Statistics + Python & pandas
 
-**Live Site:** [abdukarimovhm.github.io/awesome_stats](https://abdukarimovhm.github.io/awesome_stats/)
+**Live Site:** [abdukarimovhm.github.io/awesome_stats](https://abdukarimovhm.github.io/awesome_stats/) · **Visual Learning Guide & 14-Book Reading List:** [abdukarimovhm.github.io/awesome_stats/guide/](https://abdukarimovhm.github.io/awesome_stats/guide/)
 
-Interactive scrollytelling essays for statistics that pair visual intuition directly with idiomatic Python (`pandas`, `numpy`, `scipy.stats`). Every lesson features reactive D3 visualizations synced to scroll steps and sliders, an opt-in in-browser Python sandbox powered by Pyodide, and downloadable companion Jupyter notebooks + CSV datasets.
+Interactive scrollytelling essays for statistics that pair visual intuition directly with idiomatic Python (`pandas`, `numpy`, `scipy.stats`). Designed around a **high-school-accessible, Zero → Linear Regression** 4-Act progression (reading honest charts first, then averages/spread, spotting chart lies, visual probability & biases, sampling/inference, and `y = mx + b` linear regression) before handing off to 14 hosted Amazon MLU-Explain Machine Learning essays. Every original lesson features reactive D3 visualizations synced to scroll steps and sliders, an opt-in in-browser Python sandbox powered by Pyodide, and downloadable companion Jupyter notebooks + CSV datasets.
 
 ## Interactive Lessons
 

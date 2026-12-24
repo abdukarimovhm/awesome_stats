@@ -180,6 +180,38 @@
 			stroke="#df2a5d"
 			stroke-width="3"
 		/>
+	{:else if type === 'charts-intro'}
+		<!-- 3-panel visual chart toolkit preview: Bar, Histogram, Scatter -->
+		<rect x="28" y="84" width="122" height="130" fill="#ffffff" stroke="#232f3e" stroke-width="1.8" />
+		<text x="38" y="102" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#232f3e">BARS</text>
+		<rect x="42" y="154" width="22" height="46" fill="#ff9900" stroke="#232f3e" stroke-width="1" />
+		<rect x="74" y="124" width="22" height="76" fill="#2074d5" stroke="#232f3e" stroke-width="1" />
+		<rect x="106" y="140" width="22" height="60" fill="#007faa" stroke="#232f3e" stroke-width="1" />
+
+		<rect x="169" y="84" width="122" height="130" fill="#ffffff" stroke="#232f3e" stroke-width="1.8" />
+		<text x="179" y="102" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#232f3e">HISTOGRAM</text>
+		<rect x="184" y="176" width="16" height="24" fill="#ff9900" fill-opacity="0.7" stroke="#232f3e" stroke-width="1" />
+		<rect x="200" y="148" width="16" height="52" fill="#ff9900" fill-opacity="0.7" stroke="#232f3e" stroke-width="1" />
+		<rect x="216" y="122" width="16" height="78" fill="#ff9900" fill-opacity="0.7" stroke="#232f3e" stroke-width="1" />
+		<rect x="232" y="138" width="16" height="62" fill="#ff9900" fill-opacity="0.7" stroke="#232f3e" stroke-width="1" />
+		<rect x="248" y="168" width="16" height="32" fill="#ff9900" fill-opacity="0.7" stroke="#232f3e" stroke-width="1" />
+
+		<rect x="310" y="84" width="122" height="130" fill="#ffffff" stroke="#232f3e" stroke-width="1.8" />
+		<text x="320" y="102" font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700" fill="#232f3e">SCATTER</text>
+		{#each [[332, 188], [346, 174], [358, 166], [372, 152], [386, 140], [404, 126], [414, 118]] as [cx, cy]}
+			<circle {cx} {cy} r="5" fill="#7c5aed" stroke="#232f3e" stroke-width="1.1" />
+		{/each}
+	{:else if type === 'chart-lies'}
+		<!-- Split honest vs truncated baseline preview -->
+		<rect x="28" y="82" width="184" height="134" fill="#ffffff" stroke="#232f3e" stroke-width="1.8" />
+		<text x="40" y="100" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700" fill="#007faa">HONEST (Y FROM 0)</text>
+		<rect x="64" y="120" width="38" height="82" fill="#007faa" fill-opacity="0.45" stroke="#232f3e" stroke-width="1.2" />
+		<rect x="130" y="116" width="38" height="86" fill="#007faa" stroke="#232f3e" stroke-width="1.2" />
+
+		<rect x="244" y="82" width="188" height="134" fill="#ffffff" stroke="#df2a5d" stroke-width="2" />
+		<text x="256" y="100" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700" fill="#df2a5d">CROPPED (LIE FACTOR 6×)</text>
+		<rect x="280" y="182" width="38" height="20" fill="#df2a5d" fill-opacity="0.45" stroke="#232f3e" stroke-width="1.2" />
+		<rect x="346" y="116" width="38" height="86" fill="#df2a5d" stroke="#232f3e" stroke-width="1.2" />
 	{:else}
 		<!-- Generic crisp stat graphic for planned articles -->
 		<line x1="40" y1="205" x2="420" y2="205" stroke="#232f3e" stroke-width="1.5" />

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
 	import { annotate } from 'rough-notation';
-	import { ARTICLES } from '$lib/data/articles';
+	import { ARTICLES, CURRICULUM_ACTS } from '$lib/data/articles';
 	import { MLU_ARTICLES } from '$lib/data/mluArticles';
 	import ArticlePreviewSvg from '$lib/components/ArticlePreviewSvg.svelte';
 
@@ -11,7 +11,11 @@
 	let mluSegueEl: HTMLParagraphElement | undefined = $state();
 
 	const publishedArticles = ARTICLES.filter((a) => a.status === 'published');
-	const plannedArticles = ARTICLES.filter((a) => a.status === 'planned');
+	const coreActs = CURRICULUM_ACTS.filter((act) => act.id !== 'setup');
+
+	function formatStep(n: number): string {
+		return String(n).padStart(2, '0');
+	}
 
 	onMount(() => {
 		const a1 = subtitleEl
@@ -119,6 +123,9 @@
 							below under CC-BY-SA-4.0 so you can go seamlessly from statistics to machine learning.
 						</p>
 						<div class="hero-jump-links">
+							<a href={`${base}/guide/`} class="jump-pill jump-pill--guide">
+								How to Learn Stats &amp; Bookshelf &rarr;
+							</a>
 							<a href="#articles-section" class="jump-pill">
 								Statistics &amp; Python ({publishedArticles.length}) &darr;
 							</a>
@@ -234,18 +241,49 @@
 				{/each}
 			</div>
 
-			<!-- Understated Curriculum Roadmap for Upcoming Articles -->
+			<!-- Structured 4-Act High-School -> Linear Regression Curriculum Roadmap -->
 			<div class="upcoming-block">
-				<p class="upcoming-title">Planned Next in the Statistics Series</p>
-				<ul class="upcoming-list">
-					{#each plannedArticles as item}
-						<li>
-							<span class="upcoming-num">0{item.lessonNumber}.</span>
-							<strong>{item.title}</strong>
-							<span class="upcoming-libs">({item.libraries.join(', ')})</span>
-						</li>
+				<div class="upcoming-head">
+					<div>
+						<p class="upcoming-title">The Visual Path: Zero &rarr; Linear Regression</p>
+						<p class="upcoming-sub">
+							Designed for high-schoolers and self-learners: honest charts first, then averages,
+							chart lies, probability &amp; biases, inference, and finally <code>y = mx + b</code>
+							regression.
+						</p>
+					</div>
+					<a href={`${base}/guide/`} class="guide-inline-link">
+						Full Field Guide &amp; 14-Book List &rarr;
+					</a>
+				</div>
+
+				<div class="acts-grid">
+					{#each coreActs as act}
+						{@const actItems = ARTICLES.filter((a) => a.act === act.id).sort(
+							(a, b) => a.stepOrder - b.stepOrder
+						)}
+						<div class="act-roadmap-col" style={`border-top: 4px solid ${act.accent};`}>
+							<p class="act-roadmap-kicker" style={`color: ${act.accent};`}>
+								{act.actNumber} &middot; {act.title}
+							</p>
+							<ul class="upcoming-list upcoming-list--single">
+								{#each actItems as item (item.slug)}
+									<li>
+										<span class="upcoming-num">{formatStep(item.stepOrder)}.</span>
+										{#if item.status === 'published'}
+											<a href={`${base}/articles/${item.slug}/`} class="upcoming-live-link">
+												<strong>{item.title}</strong>
+											</a>
+											<span class="live-tag">LIVE</span>
+										{:else}
+											<strong>{item.title}</strong>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</div>
 					{/each}
-				</ul>
+				</div>
 			</div>
 
 			<!-- Hosted Amazon MLU-Explain Machine Learning Collection (CC-BY-SA-4.0 / MIT-0) -->
@@ -496,6 +534,11 @@
 		background: #ffffff;
 	}
 
+	.jump-pill--guide {
+		background: #232f3e;
+		color: #ffffff;
+	}
+
 	.jump-pill:hover {
 		transform: translateY(-1px);
 		box-shadow: 3px 3px 0 rgba(252, 106, 73, 0.45);
@@ -610,20 +653,81 @@
 			rgba(0, 0, 0, 0.16) 0px 5px 10px 0px;
 	}
 
-	/* Upcoming curriculum list */
+	/* Upcoming curriculum roadmap */
 	.upcoming-block {
 		margin-top: 5rem;
 		padding-top: 2rem;
-		border-top: 1px solid rgba(35, 47, 62, 0.2);
+		border-top: 2px solid rgba(35, 47, 62, 0.22);
+	}
+
+	.upcoming-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem;
+		margin-bottom: 1.5rem;
+		flex-wrap: wrap;
 	}
 
 	.upcoming-title {
 		font-family: var(--font-heavy);
-		font-size: 1rem;
+		font-size: 1.08rem;
 		text-transform: uppercase;
 		letter-spacing: 1px;
-		margin: 0 0 1rem;
+		margin: 0 0 0.35rem;
 		color: #232f3e;
+	}
+
+	.upcoming-sub {
+		font-size: 15.5px;
+		line-height: 1.55;
+		color: #465464;
+		margin: 0;
+		max-width: 66ch;
+	}
+
+	.upcoming-sub code {
+		font-family: var(--font-mono);
+		font-size: 0.88em;
+		background: rgba(35, 47, 62, 0.08);
+		padding: 1px 5px;
+	}
+
+	.guide-inline-link {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 700;
+		color: #232f3e;
+		text-decoration: none;
+		padding: 7px 12px;
+		border: 1.5px solid #232f3e;
+		background: #ffffff;
+		white-space: nowrap;
+		transition: transform 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.guide-inline-link:hover {
+		transform: translateY(-1px);
+		box-shadow: 3px 3px 0 rgba(252, 106, 73, 0.45);
+	}
+
+	.acts-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1.5rem 2.5rem;
+	}
+
+	.act-roadmap-col {
+		padding-top: 0.75rem;
+	}
+
+	.act-roadmap-kicker {
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.7px;
+		text-transform: uppercase;
+		margin: 0 0 0.75rem;
 	}
 
 	.upcoming-list {
@@ -638,18 +742,39 @@
 		color: #232f3e;
 	}
 
+	.upcoming-list--single {
+		grid-template-columns: 1fr;
+		gap: 0.6rem;
+	}
+
+	.upcoming-live-link {
+		color: #232f3e;
+		text-decoration: underline;
+		text-decoration-color: #fc6a49;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 2px;
+	}
+
+	.live-tag {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		color: #0f766e;
+		border: 1px solid #0f766e;
+		background: rgba(15, 118, 110, 0.1);
+		padding: 0 5px;
+		margin-left: 0.4rem;
+		vertical-align: middle;
+	}
+
 	.upcoming-num {
 		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
 		color: #fc6a49;
 		font-weight: 700;
 		margin-right: 0.4rem;
-	}
-
-	.upcoming-libs {
-		font-family: var(--font-mono);
-		font-size: 12px;
-		opacity: 0.65;
-		margin-left: 0.3rem;
 	}
 
 	/* MLU-Explain hosted ML collection */
@@ -753,7 +878,8 @@
 			grid-template-columns: 100%;
 			row-gap: 3.5rem;
 		}
-		.upcoming-list {
+		.upcoming-list,
+		.acts-grid {
 			grid-template-columns: 100%;
 		}
 	}
