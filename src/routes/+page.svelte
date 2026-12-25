@@ -10,7 +10,9 @@
 	let segueEl: HTMLParagraphElement | undefined = $state();
 	let mluSegueEl: HTMLParagraphElement | undefined = $state();
 
-	const publishedArticles = ARTICLES.filter((a) => a.status === 'published');
+	const publishedArticles = ARTICLES.filter((a) => a.status === 'published').sort(
+		(a, b) => a.stepOrder - b.stepOrder
+	);
 	const coreActs = CURRICULUM_ACTS.filter((act) => act.id !== 'setup');
 
 	function formatStep(n: number): string {
@@ -232,7 +234,8 @@
 						</a>
 						<div class="content">
 							<p class="article-kicker">
-								LESSON {article.lessonNumber} &middot; {article.libraries.join(' · ')}
+								{article.stepOrder === 0 ? 'CODE BRIDGE' : `STEP ${formatStep(article.stepOrder)}`}
+								&middot; {article.libraries.join(' · ')}
 							</p>
 							<p class="article-description">{article.subtitle}</p>
 							<a href={`${base}/articles/${article.slug}/`} class="content-button">Dive In.</a>

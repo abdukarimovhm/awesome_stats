@@ -156,11 +156,13 @@ export const ARTICLES: ArticleMeta[] = [
 		inspiredBy: ['Fundamentals of Data Visualization', 'The Cartoon Guide to Statistics', 'The Art of Statistics'],
 		track: 'foundations',
 		trackLabel: 'Seeing & Summarizing Data',
-		status: 'planned',
+		status: 'published',
 		readingTime: '8 min + chart matcher',
 		libraries: ['pandas', 'numpy'],
 		accent: '#ff9900',
-		previewType: 'charts-intro'
+		previewType: 'charts-intro',
+		notebookPath: 'notebooks/03-reading-charts-and-shapes.ipynb',
+		csvFiles: ['data/cafe_orders.csv', 'data/charts_shapes.csv', 'data/study_hours_scores.csv']
 	},
 	{
 		slug: 'descriptive-statistics',
@@ -202,11 +204,18 @@ export const ARTICLES: ArticleMeta[] = [
 		inspiredBy: ['How to Lie with Statistics', 'How Charts Lie', 'The Visual Display of Quantitative Information'],
 		track: 'literacy',
 		trackLabel: 'Visual Literacy & Biases',
-		status: 'planned',
+		status: 'published',
 		readingTime: '9 min + chart crime lab',
 		libraries: ['pandas', 'numpy'],
 		accent: '#df2a5d',
-		previewType: 'chart-lies'
+		previewType: 'chart-lies',
+		notebookPath: 'notebooks/04-how-charts-lie.ipynb',
+		csvFiles: [
+			'data/quarterly_retention.csv',
+			'data/dual_axis_series.csv',
+			'data/noisy_metric_36m.csv',
+			'data/bimodal_binning.csv'
+		]
 	},
 	{
 		slug: 'visual-probability-and-base-rates',

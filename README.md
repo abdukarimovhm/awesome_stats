@@ -8,9 +8,11 @@ Interactive scrollytelling essays for statistics that pair visual intuition dire
 
 ### Statistics + Python & pandas (Original)
 
-- **Lesson 0 — [Intro to pandas: From Python Loops to DataFrames](https://abdukarimovhm.github.io/awesome_stats/articles/intro-to-pandas/)** — DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine `groupby()`, and handling `NaN`s.
-- **Lesson 1 — [Descriptive Statistics: Center, Spread & Shape](https://abdukarimovhm.github.io/awesome_stats/articles/descriptive-statistics/)** — Drag outliers in real time and watch mean, median, standard deviation, IQR, and Tukey fences respond alongside `.describe()` and `.quantile()`.
-- **Lesson 2 — [The Central Limit Theorem](https://abdukarimovhm.github.io/awesome_stats/articles/central-limit-theorem/)** — Explore why sample means of skewed real-world data converge to a bell curve and verify it with `pandas` and `scipy.stats`.
+- **Code Bridge (Step 00) — [Intro to pandas: From Python Loops to DataFrames](https://abdukarimovhm.github.io/awesome_stats/articles/intro-to-pandas/)** — DataFrame anatomy, boolean masks, vectorized columns, Split–Apply–Combine `groupby()`, and handling `NaN`s.
+- **Act 1 · Step 01 — [Reading Charts & Shapes: Your Visual Toolkit](https://abdukarimovhm.github.io/awesome_stats/articles/reading-charts-and-shapes/)** — Meet dot plots, honest zero-baseline bar charts, histograms, box plots paired with raw dots, and scatterplots before touching heavy formulas.
+- **Act 1 · Step 02 — [Descriptive Statistics: Center, Spread & Shape](https://abdukarimovhm.github.io/awesome_stats/articles/descriptive-statistics/)** — Drag outliers in real time and watch mean, median, standard deviation, IQR, and Tukey fences respond alongside `.describe()` and `.quantile()`.
+- **Act 1 · Step 03 — [How Charts Lie (and How to Spot It)](https://abdukarimovhm.github.io/awesome_stats/articles/how-charts-lie/)** — Interactive 5-trap "Chart Crime Simulator" (truncated axes + Tufte's Lie Factor, radius vs. area bubbles, dual-axis illusions, cherry-picked timelines, and histogram binning) with live Python audits.
+- **Act 3 · Step 06 — [The Central Limit Theorem](https://abdukarimovhm.github.io/awesome_stats/articles/central-limit-theorem/)** — Explore why sample means of skewed real-world data converge to a bell curve and verify it with `pandas` and `scipy.stats`.
 
 ### Machine Learning Concepts (via Amazon MLU-Explain)
 
@@ -56,10 +58,12 @@ pnpm dev
 
 Every interactive lesson includes both live in-browser Python (Pyodide) **and** standalone Jupyter notebooks + CSV files:
 
-- `notebooks/00-intro-to-pandas.ipynb` — Lesson 0 (DataFrame Anatomy, Boolean Masks, Vectorized `.assign()`, Split–Apply–Combine `groupby()`, and `NaN` Handling)
-- `notebooks/01-descriptive-statistics.ipynb` — Lesson 1 (Center, Spread, Variance Squares, Tukey 1.5×IQR Fences, Z-Scores, 1D Anscombe Demo)
-- `notebooks/02-central-limit-theorem.ipynb` — Lesson 2 (Sampling Distributions, Standard Error, SciPy Shapiro-Wilk Verification)
-- `data/*.csv` — Clean CSV datasets (`team_compensation.csv`, `startup_salaries.csv`, `espresso_shots.csv`, `support_tickets.csv`, `bootcamp_exams.csv`, `same_summary_twins.csv`, `ecommerce_orders.csv`)
+- `notebooks/00-intro-to-pandas.ipynb` — Code Bridge (DataFrame Anatomy, Boolean Masks, Vectorized `.assign()`, Split–Apply–Combine `groupby()`, and `NaN` Handling)
+- `notebooks/01-descriptive-statistics.ipynb` — Step 02 (Center, Spread, Variance Squares, Tukey 1.5×IQR Fences, Z-Scores, 1D Anscombe Demo)
+- `notebooks/02-central-limit-theorem.ipynb` — Step 06 (Sampling Distributions, Standard Error, SciPy Shapiro-Wilk Verification)
+- `notebooks/03-reading-charts-and-shapes.ipynb` — Step 01 (Dot Plots, Bar Charts, Histograms, Box Plots & Scatterplots)
+- `notebooks/04-how-charts-lie.ipynb` — Step 03 (Tufte Lie Factor, Dual-Axis Pearson `r`, Cherry-Picked Windows & Binning Audits)
+- `data/*.csv` — 14 clean CSV datasets across all published lessons
 
 Each notebook automatically loads `../data/<file>.csv` when cloned locally, or falls back to raw GitHub CSV / inline data so cells run cleanly in JupyterLab, VS Code, or Google Colab.
 

@@ -435,9 +435,9 @@
 	<Resources
 		references={guideReferences}
 		nextLesson={{
-			label: 'Ready to Explore Live Interactive Labs',
-			title: 'Descriptive Statistics: Center, Spread & Shape',
-			href: `${base}/articles/descriptive-statistics/`
+			label: 'Start Act 1 · Step 01',
+			title: 'Reading Charts & Shapes: Your Visual Toolkit',
+			href: `${base}/articles/reading-charts-and-shapes/`
 		}}
 	/>
 </div>

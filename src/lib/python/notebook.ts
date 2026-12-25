@@ -11,6 +11,21 @@ import {
 	type Department,
 	type NaStrategy
 } from '$lib/stats/pandasIntro';
+import {
+	CAFE_ORDERS,
+	SHAPE_DATASETS,
+	STUDY_SCATTER,
+	type ChartMode,
+	type ShapeDatasetId
+} from '$lib/stats/chartsIntro';
+import {
+	BINNING_SAMPLE,
+	DUAL_AXIS_SERIES,
+	NOISY_METRIC_36M,
+	RETENTION_QUARTERS,
+	type ChartLiesState,
+	type CrimeMode
+} from '$lib/stats/chartLies';
 
 export interface NotebookCellSpec {
 	cell_type: 'markdown' | 'code';
@@ -580,6 +595,242 @@ pd.DataFrame({
         round(df["bonus_k"].fillna(df["bonus_k"].median()).mean(), 2),
     ],
 })`
+		}
+	]);
+}
+
+export function shapeValuesToCsv(columnName: string, values: number[]): string {
+	const header = `row_id,${columnName}`;
+	const lines = values.map((v, idx) => `${idx + 1},${v}`);
+	return [header, ...lines].join('\n') + '\n';
+}
+
+export function buildChartsIntroNotebook(opts: {
+	mode: ChartMode;
+	shapeId: ShapeDatasetId;
+	binCount: number;
+}): NbFormatV4 {
+	const ds = SHAPE_DATASETS[opts.shapeId];
+	const shapesRawUrl = githubRawUrl('data/charts_shapes.csv');
+	const scatterRawUrl = githubRawUrl('data/study_hours_scores.csv');
+	const cafeRawUrl = githubRawUrl('data/cafe_orders.csv');
+
+	return createNotebook([
+		{
+			cell_type: 'markdown',
+			source: `# Step 01: Reading Charts & Shapes — Your Visual Toolkit
+
+Companion notebook from **Awesome Stats** (${githubRepoUrl()}).
+
+Explore the five foundational visual charts before touching heavy formulas:
+- **Dot Plot** & **Histogram** (shape, gaps, clusters, skew)
+- **Bar Chart** (comparing categories with an honest zero baseline)
+- **Box Plot** (5-number summary + outliers)
+- **Scatterplot** (two numeric columns: hours studied vs. exam score)`
+		},
+		{
+			cell_type: 'code',
+			source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def load_csv(local_path, raw_url, fallback_dict):
+    p = Path(local_path)
+    if p.exists():
+        return pd.read_csv(p)
+    try:
+        return pd.read_csv(raw_url)
+    except Exception:
+        return pd.DataFrame(fallback_dict)
+
+cafe_df = load_csv("../data/cafe_orders.csv", "${cafeRawUrl}", {
+    "drink": [${CAFE_ORDERS.map((d) => `'${d.drink}'`).join(', ')}],
+    "orders": [${CAFE_ORDERS.map((d) => d.orders).join(', ')}],
+})
+shapes_df = load_csv("../data/charts_shapes.csv", "${shapesRawUrl}", {
+    "${ds.columnName}": [${ds.values.join(', ')}],
+})
+scatter_df = load_csv("../data/study_hours_scores.csv", "${scatterRawUrl}", {
+    "student": [${STUDY_SCATTER.map((p) => `'${p.student}'`).join(', ')}],
+    "hours_studied": [${STUDY_SCATTER.map((p) => p.hours).join(', ')}],
+    "exam_score": [${STUDY_SCATTER.map((p) => p.score).join(', ')}],
+})
+print("Loaded datasets cleanly! Active shape:", "${ds.label}")`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 1. Bar Chart (Categories with an Honest Zero Baseline)`
+		},
+		{
+			cell_type: 'code',
+			source: `cafe_df = cafe_df.sort_values("orders", ascending=False)
+ax = cafe_df.plot.bar(x="drink", y="orders", legend=False, color="#ff9900", edgecolor="#232f3e")
+ax.set_ylim(0, cafe_df["orders"].max() * 1.15)
+ax.set_title("Morning Café Orders (Honest Baseline = 0)")
+ax.set_ylabel("Orders")
+plt.tight_layout()
+plt.show()`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 2. Histogram & Box Plot (${ds.label}, bins=${opts.binCount})`
+		},
+		{
+			cell_type: 'code',
+			source: `s = shapes_df["${ds.columnName}"]
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 4.5), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
+ax1.hist(s, bins=${opts.binCount}, color="#ff9900", alpha=0.8, edgecolor="#232f3e")
+ax1.set_title(f"${ds.label} (${opts.binCount} bins)")
+ax1.set_ylabel("Count")
+ax2.boxplot(s, vert=False)
+ax2.set_xlabel("${ds.xLabel}")
+plt.tight_layout()
+plt.show()
+s.describe().round(2)`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 3. Scatterplot (Two Numbers at Once -> Doorway to Linear Regression)`
+		},
+		{
+			cell_type: 'code',
+			source: `r = scatter_df["hours_studied"].corr(scatter_df["exam_score"])
+slope, intercept = np.polyfit(scatter_df["hours_studied"], scatter_df["exam_score"], 1)
+
+fig, ax = plt.subplots(figsize=(7, 4.5))
+ax.scatter(scatter_df["hours_studied"], scatter_df["exam_score"], color="#7c5aed", edgecolor="#232f3e", s=55)
+x_line = np.linspace(0.5, 9.0, 100)
+ax.plot(x_line, slope * x_line + intercept, "--", color="#232f3e", label=f"y ≈ {slope:.2f}x + {intercept:.1f} (r={r:.2f})")
+ax.set_xlabel("Hours Studied")
+ax.set_ylabel("Exam Score")
+ax.set_title("Hours Studied vs. Exam Score")
+ax.legend()
+plt.tight_layout()
+plt.show()`
+		}
+	]);
+}
+
+export function chartLiesDatasetCsv(mode: CrimeMode): { filename: string; csv: string } {
+	if (mode === 'truncated-axis') {
+		const rows = RETENTION_QUARTERS.map((d) => `${d.quarter},${d.retention}`);
+		return { filename: 'quarterly_retention.csv', csv: ['quarter,retention_pct', ...rows].join('\n') + '\n' };
+	}
+	if (mode === 'dual-axis') {
+		const rows = DUAL_AXIS_SERIES.map((d) => `${d.month},${d.arcadeTokens},${d.libraryBooks}`);
+		return {
+			filename: 'dual_axis_series.csv',
+			csv: ['month,arcade_tokens,library_books', ...rows].join('\n') + '\n'
+		};
+	}
+	if (mode === 'cherry-pick') {
+		const rows = NOISY_METRIC_36M.map((d) => `${d.month},${d.value}`);
+		return { filename: 'noisy_metric_36m.csv', csv: ['month,score', ...rows].join('\n') + '\n' };
+	}
+	if (mode === 'binning') {
+		const rows = BINNING_SAMPLE.map((v, i) => `${i + 1},${v}`);
+		return { filename: 'bimodal_binning.csv', csv: ['row_id,score', ...rows].join('\n') + '\n' };
+	}
+	return {
+		filename: 'store_revenue_bubbles.csv',
+		csv: 'store,revenue_millions\nStore A,10\nStore B,20\n'
+	};
+}
+
+export function buildChartLiesNotebook(state: ChartLiesState): NbFormatV4 {
+	const retRaw = githubRawUrl('data/quarterly_retention.csv');
+	const dualRaw = githubRawUrl('data/dual_axis_series.csv');
+	const noisyRaw = githubRawUrl('data/noisy_metric_36m.csv');
+	const binRaw = githubRawUrl('data/bimodal_binning.csv');
+
+	return createNotebook([
+		{
+			cell_type: 'markdown',
+			source: `# Step 03: How Charts Lie (and How to Spot It)
+
+Companion audit notebook from **Awesome Stats** (${githubRepoUrl()}).
+
+Programmatically audit five classic visual tricks inspired by Darrell Huff (*How to Lie with Statistics*), Alberto Cairo (*How Charts Lie*), and Edward Tufte (*The Visual Display of Quantitative Information*).`
+		},
+		{
+			cell_type: 'code',
+			source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+
+def load_csv(local_path, raw_url, fallback_dict):
+    p = Path(local_path)
+    if p.exists():
+        return pd.read_csv(p)
+    try:
+        return pd.read_csv(raw_url)
+    except Exception:
+        return pd.DataFrame(fallback_dict)
+
+ret_df = load_csv("../data/quarterly_retention.csv", "${retRaw}", {
+    "quarter": ["Q1", "Q2", "Q3", "Q4"],
+    "retention_pct": [94.8, 95.4, 96.1, 97.2],
+})
+dual_df = load_csv("../data/dual_axis_series.csv", "${dualRaw}", {
+    "month": [${DUAL_AXIS_SERIES.map((d) => `'${d.month}'`).join(', ')}],
+    "arcade_tokens": [${DUAL_AXIS_SERIES.map((d) => d.arcadeTokens).join(', ')}],
+    "library_books": [${DUAL_AXIS_SERIES.map((d) => d.libraryBooks).join(', ')}],
+})
+noisy_df = load_csv("../data/noisy_metric_36m.csv", "${noisyRaw}", {
+    "month": list(range(1, 37)),
+    "score": [${NOISY_METRIC_36M.map((d) => d.value).join(', ')}],
+})
+bin_df = load_csv("../data/bimodal_binning.csv", "${binRaw}", {
+    "score": [${BINNING_SAMPLE.join(', ')}],
+})
+print("All audit datasets loaded!")`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 1. Truncated Y-Axis & Tufte’s Lie Factor`
+		},
+		{
+			cell_type: 'code',
+			source: `y_min = ${state.yMin.toFixed(1)}
+first_v, last_v = ret_df["retention_pct"].iloc[0], ret_df["retention_pct"].iloc[-1]
+data_gain = (last_v - first_v) / first_v
+visual_gain = ((last_v - y_min) - (first_v - y_min)) / (first_v - y_min)
+print(f"Real gain: +{data_gain*100:.2f}% | Visual bar gain (y_min={y_min}): +{visual_gain*100:.1f}%")
+print(f"Tufte Lie Factor: {visual_gain / data_gain:.2f}x")`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 2. Dual-Axis Spurious Correlation & Cherry-Picked Windows`
+		},
+		{
+			cell_type: 'code',
+			source: `print("True Pearson r (Arcade Tokens vs Library Books):", round(dual_df["arcade_tokens"].corr(dual_df["library_books"]), 3))
+
+def window_pct(df, start_m, end_m):
+    sub = df[(df["month"] >= start_m) & (df["month"] <= end_m)]
+    return round((sub["score"].iloc[-1] - sub["score"].iloc[0]) / sub["score"].iloc[0] * 100, 1)
+
+pd.DataFrame({
+    "Headline": ["Crash spin (M9-M17)", "Boom spin (M17-M26)", "Your selection", "Honest full 36m"],
+    "Window": ["M9-M17", "M17-M26", "M${state.startMonth}-M${state.endMonth}", "M1-M36"],
+    "Pct Change": [
+        window_pct(noisy_df, 9, 17),
+        window_pct(noisy_df, 17, 26),
+        window_pct(noisy_df, ${state.startMonth}, ${state.endMonth}),
+        window_pct(noisy_df, 1, 36),
+    ],
+})`
+		},
+		{
+			cell_type: 'markdown',
+			source: `## 3. Histogram Binning Sensitivity`
+		},
+		{
+			cell_type: 'code',
+			source: `for b in [3, 6, 9, 18]:
+    counts, _ = np.histogram(bin_df["score"], bins=b)
+    print(f"bins={b:2d} -> empty gap bins visible: {int((counts == 0).sum())} | counts={counts.tolist()}")`
 		}
 	]);
 }

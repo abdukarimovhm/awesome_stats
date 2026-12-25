@@ -155,7 +155,7 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'Comic-panel metaphors for probability trees, sampling error, and fitting a line through noisy dots.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
 			{ label: '02 · Descriptive Stats', slug: 'descriptive-statistics' },
 			{ label: '06 · Central Limit Theorem', slug: 'central-limit-theorem' }
 		]
@@ -173,7 +173,7 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'Everyday concrete tables (ramen shop ratings, test scores) turned step-by-step into visual summaries.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
 			{ label: '02 · Descriptive Stats', slug: 'descriptive-statistics' }
 		]
 	},
@@ -191,7 +191,7 @@ export const CURATED_BOOKS: BookItem[] = [
 			'Side-by-side honest vs. cropped-axis graphs and inflated pictogram icons.',
 		relatedSteps: [
 			{ label: '02 · Descriptive Stats', slug: 'descriptive-statistics' },
-			{ label: '03 · How Charts Lie (Planned)' },
+			{ label: '03 · How Charts Lie', slug: 'how-charts-lie' },
 			{ label: '05 · Biases & Bad Samples (Planned)' }
 		]
 	},
@@ -226,8 +226,8 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'Interactive "deceive vs. fix" mechanics: baseline cropping, dual-axis stretching, and zooming out on time series.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
-			{ label: '03 · How Charts Lie (Planned)' }
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
+			{ label: '03 · How Charts Lie', slug: 'how-charts-lie' }
 		]
 	},
 
@@ -245,7 +245,7 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'1,000-person icon arrays that make absolute vs. relative risk and medical test accuracy crystal clear.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
 			{ label: '04 · Visual Probability (Planned)' },
 			{ label: '07 · Uncertainty & Bootstrap (Planned)' }
 		]
@@ -264,8 +264,8 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'Replacing deceptive bar-plus-error-bar ("dynamite") plots with honest jittered dots and distributions.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
-			{ label: '03 · How Charts Lie (Planned)' }
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
+			{ label: '03 · How Charts Lie', slug: 'how-charts-lie' }
 		]
 	},
 	{
@@ -356,8 +356,8 @@ export const CURATED_BOOKS: BookItem[] = [
 		visualTakeaway:
 			'Live Lie Factor readout (`visual effect % / data effect %`) and clutter-free brutalist chart design.',
 		relatedSteps: [
-			{ label: '01 · Reading Charts (Planned)' },
-			{ label: '03 · How Charts Lie (Planned)' }
+			{ label: '01 · Reading Charts', slug: 'reading-charts-and-shapes' },
+			{ label: '03 · How Charts Lie', slug: 'how-charts-lie' }
 		]
 	},
 	{

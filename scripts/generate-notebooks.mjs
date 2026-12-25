@@ -559,4 +559,250 @@ writeFileSync(
 	JSON.stringify(nbClt, null, 2) + '\n'
 );
 
-console.log('Generated 7 CSV files in data/ and 3 Jupyter notebooks in notebooks/.');
+// ============================================================
+// ACT 1 ADDITIONS: READING CHARTS & HOW CHARTS LIE
+// ============================================================
+const CAFE_ORDERS = [
+	['Iced Latte', 64],
+	['Cold Brew', 55],
+	['Matcha', 48],
+	['Espresso', 31],
+	['Chai Tea', 27]
+];
+const SHAPE_SYMMETRIC = [
+	64, 67, 69, 71, 72, 74, 75, 76, 77, 78, 78, 79, 80, 80, 80, 81, 82, 82, 83, 84, 85, 86, 88, 89,
+	91, 93, 95, 97
+];
+const SHAPE_SKEWED = [
+	1.5, 2.0, 2.2, 2.8, 3.1, 3.4, 3.8, 4.0, 4.5, 4.8, 5.2, 5.5, 6.0, 6.4, 7.1, 7.8, 8.5, 9.4, 11.0,
+	12.8, 14.5, 17.0, 20.5, 24.0, 29.0, 34.5, 41.0, 48.0
+];
+const SHAPE_BIMODAL = [
+	6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13, 14, 15, 27, 29, 30, 31, 32, 33, 33, 34, 35, 36, 37, 38,
+	39, 41
+];
+const SHAPE_OUTLIER = [
+	76, 82, 85, 88, 90, 92, 95, 96, 98, 100, 102, 104, 106, 108, 110, 112, 115, 118, 120, 124, 128,
+	132, 136, 142, 148, 154, 160, 360
+];
+const STUDY_SCATTER = [
+	['Maya', 1.0, 54],
+	['Noah', 1.5, 58],
+	['Liam', 2.0, 61],
+	['Zoe', 2.2, 65],
+	['Ethan', 2.5, 63],
+	['Ava', 3.0, 69],
+	['Lucas', 3.2, 67],
+	['Chloe', 3.6, 73],
+	['Mateo', 4.0, 75],
+	['Amira', 4.2, 78],
+	['Kai', 4.5, 74],
+	['Sofia', 5.0, 80],
+	['Leo', 5.2, 83],
+	['Hana', 5.5, 81],
+	['Omar', 6.0, 85],
+	['Priya', 6.2, 88],
+	['Sam', 6.5, 86],
+	['Elena', 7.0, 91],
+	['Jay', 7.2, 89],
+	['Nadia', 7.5, 93],
+	['Ben', 8.0, 95],
+	['Tessa', 8.4, 94],
+	['Devon', 8.8, 97],
+	['Alex', 7.8, 64]
+];
+
+const RETENTION = [
+	['Q1', 94.8],
+	['Q2', 95.4],
+	['Q3', 96.1],
+	['Q4', 97.2]
+];
+const DUAL_SERIES = [
+	['Jan', 42, 210],
+	['Feb', 48, 245],
+	['Mar', 45, 190],
+	['Apr', 56, 260],
+	['May', 61, 215],
+	['Jun', 58, 275],
+	['Jul', 69, 205],
+	['Aug', 64, 255],
+	['Sep', 52, 280],
+	['Oct', 59, 220],
+	['Nov', 63, 268],
+	['Dec', 67, 235]
+];
+const NOISY_36M = [
+	99, 102, 100, 104, 101, 105, 108, 111, 114, 110, 104, 99, 95, 92, 88, 86, 84, 89, 94, 98, 103,
+	108, 112, 115, 117, 119, 114, 109, 105, 102, 99, 101, 103, 100, 102, 101
+];
+const BIMODAL_BINNING = [
+	16, 18, 19, 20, 21, 21, 22, 23, 23, 24, 24, 25, 25, 26, 27, 28, 29, 31, 58, 60, 61, 62, 63, 64,
+	64, 65, 66, 66, 67, 68, 69, 70, 71, 72, 74, 77
+];
+
+writeFileSync(
+	resolve(DATA_DIR, 'cafe_orders.csv'),
+	['drink,orders', ...CAFE_ORDERS.map(([d, o]) => `${d},${o}`)].join('\n') + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'charts_shapes.csv'),
+	[
+		'row_id,quiz_score,watch_minutes,commute_minutes,weekend_earnings_usd',
+		...SHAPE_SYMMETRIC.map(
+			(v, i) => `${i + 1},${v},${SHAPE_SKEWED[i]},${SHAPE_BIMODAL[i]},${SHAPE_OUTLIER[i]}`
+		)
+	].join('\n') + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'study_hours_scores.csv'),
+	['student,hours_studied,exam_score', ...STUDY_SCATTER.map(([s, h, sc]) => `${s},${h},${sc}`)].join(
+		'\n'
+	) + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'quarterly_retention.csv'),
+	['quarter,retention_pct', ...RETENTION.map(([q, r]) => `${q},${r}`)].join('\n') + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'dual_axis_series.csv'),
+	['month,arcade_tokens,library_books', ...DUAL_SERIES.map(([m, a, l]) => `${m},${a},${l}`)].join(
+		'\n'
+	) + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'noisy_metric_36m.csv'),
+	['month,score', ...NOISY_36M.map((v, i) => `${i + 1},${v}`)].join('\n') + '\n'
+);
+writeFileSync(
+	resolve(DATA_DIR, 'bimodal_binning.csv'),
+	['row_id,score', ...BIMODAL_BINNING.map((v, i) => `${i + 1},${v}`)].join('\n') + '\n'
+);
+
+const nbChartsIntro = makeNotebook([
+	{
+		cell_type: 'markdown',
+		source: `# Step 01: Reading Charts & Shapes — Your Visual Toolkit
+
+Canonical companion notebook for **Awesome Stats** (${REPO_URL}).`
+	},
+	{
+		cell_type: 'code',
+		source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def load_csv(local_path, raw_url, fallback_dict):
+    p = Path(local_path)
+    if p.exists():
+        return pd.read_csv(p)
+    try:
+        return pd.read_csv(raw_url)
+    except Exception:
+        return pd.DataFrame(fallback_dict)
+
+cafe_df = load_csv("../data/cafe_orders.csv", "${RAW_BASE}/data/cafe_orders.csv", {
+    "drink": ${JSON.stringify(CAFE_ORDERS.map((d) => d[0]))},
+    "orders": ${JSON.stringify(CAFE_ORDERS.map((d) => d[1]))},
+})
+shapes_df = load_csv("../data/charts_shapes.csv", "${RAW_BASE}/data/charts_shapes.csv", {
+    "quiz_score": ${JSON.stringify(SHAPE_SYMMETRIC)},
+    "watch_minutes": ${JSON.stringify(SHAPE_SKEWED)},
+    "commute_minutes": ${JSON.stringify(SHAPE_BIMODAL)},
+    "weekend_earnings_usd": ${JSON.stringify(SHAPE_OUTLIER)},
+})
+scatter_df = load_csv("../data/study_hours_scores.csv", "${RAW_BASE}/data/study_hours_scores.csv", {
+    "student": ${JSON.stringify(STUDY_SCATTER.map((d) => d[0]))},
+    "hours_studied": ${JSON.stringify(STUDY_SCATTER.map((d) => d[1]))},
+    "exam_score": ${JSON.stringify(STUDY_SCATTER.map((d) => d[2]))},
+})
+print("Loaded café, shapes, and study scatter datasets.")`
+	},
+	{
+		cell_type: 'code',
+		source: `fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
+cafe_df.plot.bar(x="drink", y="orders", legend=False, color="#ff9900", edgecolor="#232f3e", ax=axes[0])
+axes[0].set_ylim(0, 75)
+axes[0].set_title("Bar Chart (Honest 0 Baseline)")
+
+axes[1].hist(shapes_df["commute_minutes"], bins=9, color="#ff9900", edgecolor="#232f3e")
+axes[1].set_title("Bimodal Histogram (Walk vs. Bus)")
+
+axes[2].scatter(scatter_df["hours_studied"], scatter_df["exam_score"], color="#7c5aed", edgecolor="#232f3e")
+axes[2].set_title("Scatterplot (Hours vs. Score)")
+plt.tight_layout()
+plt.show()`
+	}
+]);
+
+const nbChartLies = makeNotebook([
+	{
+		cell_type: 'markdown',
+		source: `# Step 03: How Charts Lie (and How to Spot It)
+
+Canonical companion notebook for **Awesome Stats** (${REPO_URL}).`
+	},
+	{
+		cell_type: 'code',
+		source: `from pathlib import Path
+import numpy as np
+import pandas as pd
+
+def load_csv(local_path, raw_url, fallback_dict):
+    p = Path(local_path)
+    if p.exists():
+        return pd.read_csv(p)
+    try:
+        return pd.read_csv(raw_url)
+    except Exception:
+        return pd.DataFrame(fallback_dict)
+
+ret_df = load_csv("../data/quarterly_retention.csv", "${RAW_BASE}/data/quarterly_retention.csv", {
+    "quarter": ["Q1", "Q2", "Q3", "Q4"],
+    "retention_pct": [94.8, 95.4, 96.1, 97.2],
+})
+dual_df = load_csv("../data/dual_axis_series.csv", "${RAW_BASE}/data/dual_axis_series.csv", {
+    "month": ${JSON.stringify(DUAL_SERIES.map((d) => d[0]))},
+    "arcade_tokens": ${JSON.stringify(DUAL_SERIES.map((d) => d[1]))},
+    "library_books": ${JSON.stringify(DUAL_SERIES.map((d) => d[2]))},
+})
+noisy_df = load_csv("../data/noisy_metric_36m.csv", "${RAW_BASE}/data/noisy_metric_36m.csv", {
+    "month": list(range(1, 37)),
+    "score": ${JSON.stringify(NOISY_36M)},
+})
+bin_df = load_csv("../data/bimodal_binning.csv", "${RAW_BASE}/data/bimodal_binning.csv", {
+    "score": ${JSON.stringify(BIMODAL_BINNING)},
+})
+print("Loaded all How Charts Lie audit datasets!")`
+	},
+	{
+		cell_type: 'code',
+		source: `# Audit 1: Tufte's Lie Factor for cropped y-axis
+for y_min in [0, 80, 92, 94]:
+    f, l = ret_df["retention_pct"].iloc[0], ret_df["retention_pct"].iloc[-1]
+    data_pct = (l - f) / f
+    vis_pct = ((l - y_min) - (f - y_min)) / (f - y_min)
+    print(f"y_min={y_min:2d}% -> Lie Factor = {vis_pct / data_pct:5.2f}x")
+
+# Audit 2: Dual-axis true Pearson r
+print("Dual-axis true r:", round(dual_df["arcade_tokens"].corr(dual_df["library_books"]), 3))
+
+# Audit 3: Cherry-picked windows vs. full 36 months
+for label, s, e in [("Crash spin", 9, 17), ("Boom spin", 17, 26), ("Honest full", 1, 36)]:
+    sub = noisy_df[(noisy_df["month"] >= s) & (noisy_df["month"] <= e)]
+    pct = (sub["score"].iloc[-1] - sub["score"].iloc[0]) / sub["score"].iloc[0] * 100
+    print(f"{label:12s} (M{s}-M{e}): {pct:+.1f}%")`
+	}
+]);
+
+writeFileSync(
+	resolve(NOTEBOOKS_DIR, '03-reading-charts-and-shapes.ipynb'),
+	JSON.stringify(nbChartsIntro, null, 2) + '\n'
+);
+writeFileSync(
+	resolve(NOTEBOOKS_DIR, '04-how-charts-lie.ipynb'),
+	JSON.stringify(nbChartLies, null, 2) + '\n'
+);
+
+console.log('Generated 14 CSV files in data/ and 5 Jupyter notebooks in notebooks/.');
