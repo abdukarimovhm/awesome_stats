@@ -121,14 +121,17 @@
 				<!-- Horizontal gridlines -->
 				{#each yBar.ticks(5) as t}
 					<line class="grid-line" x1="0" x2={innerW} y1={yBar(t)} y2={yBar(t)} />
-					<text class="axis-text" x="-10" y={yBar(t) + 4} text-anchor="end">{t}</text>
+					<text
+						class="axis-text"
+						x="-10"
+						y={yBar(t) + 4}
+						text-anchor="end"
+						fill={t === 0 ? '#007faa' : undefined}
+						font-weight={t === 0 ? '700' : undefined}
+					>
+						{t}
+					</text>
 				{/each}
-
-				<!-- Honest zero baseline highlight -->
-				<line x1="0" x2={innerW} y1={yBar(0)} y2={yBar(0)} stroke="#007faa" stroke-width="2.5" />
-				<text class="highlight-text" x={innerW - 4} y={yBar(0) - 8} text-anchor="end">
-					HONEST BASELINE = 0
-				</text>
 
 				<!-- Bars -->
 				{#each CAFE_ORDERS as d}
@@ -168,6 +171,26 @@
 				{/each}
 
 				<line class="axis-line" x1="0" x2="0" y1="0" y2={innerH} />
+
+				<!-- Honest zero baseline highlight (painted above bar bottoms so it stays crisp) -->
+				<line x1="0" x2={innerW} y1={yBar(0)} y2={yBar(0)} stroke="#007faa" stroke-width="3" />
+
+				<!-- Non-overlapping baseline legend badge in open upper-right space -->
+				<g class="baseline-badge" transform={`translate(${innerW - 196}, 4)`}>
+					<rect
+						x="0"
+						y="0"
+						width="196"
+						height="26"
+						rx="2"
+						fill="rgba(0, 127, 170, 0.1)"
+						stroke="#007faa"
+						stroke-width="1.5"
+					/>
+					<line x1="10" x2="24" y1="13" y2="13" stroke="#007faa" stroke-width="3" />
+					<text class="baseline-badge-text" x="32" y="17">HONEST BASELINE = 0</text>
+				</g>
+
 				<text class="axis-label" x={innerW / 2} y={innerH + 48} text-anchor="middle">
 					CAFÉ DRINK CATEGORY (DISCRETE GROUPS)
 				</text>
@@ -294,35 +317,43 @@
 					HISTOGRAM ({binCount} BINS) · {activeDataset.shapeTag}
 				</text>
 			{:else if mode === 'boxplot'}
+				{@const q1X = x1D(fiveNum.q1)}
+				{@const medX = x1D(fiveNum.median)}
+				{@const q3X = x1D(fiveNum.q3)}
+				{@const narrowBox = q3X - q1X < 96}
+				{@const q1FitsLeft = q1X >= 68}
+				{@const lowOutliers = fiveNum.outliers.filter((v) => v < fiveNum.lowerFence)}
+				{@const highOutliers = fiveNum.outliers.filter((v) => v > fiveNum.upperFence)}
+
 				<!-- Vertical gridlines -->
 				{#each x1D.ticks(7) as t}
-					<line class="grid-line" x1={x1D(t)} x2={x1D(t)} y1="18" y2={innerH} />
+					<line class="grid-line" x1={x1D(t)} x2={x1D(t)} y1="14" y2={innerH} />
 					<text class="axis-text" x={x1D(t)} y={innerH + 20} text-anchor="middle">{t}</text>
 				{/each}
 
 				<!-- Vertical guides connecting Q1, Median, Q3 from dots down into box -->
 				{#each [
-					{ x: x1D(fiveNum.q1), label: `Q1 ${fiveNum.q1.toFixed(1)}`, color: '#7c5aed' },
-					{ x: x1D(fiveNum.median), label: `MED ${fiveNum.median.toFixed(1)}`, color: '#007faa' },
-					{ x: x1D(fiveNum.q3), label: `Q3 ${fiveNum.q3.toFixed(1)}`, color: '#7c5aed' }
+					{ x: q1X, label: `Q1 ${fiveNum.q1.toFixed(1)}`, color: '#7c5aed' },
+					{ x: medX, label: `MED ${fiveNum.median.toFixed(1)}`, color: '#007faa' },
+					{ x: q3X, label: `Q3 ${fiveNum.q3.toFixed(1)}`, color: '#7c5aed' }
 				] as q}
 					<line
 						x1={q.x}
 						x2={q.x}
-						y1="42"
-						y2="245"
+						y1="36"
+						y2="242"
 						stroke={q.color}
 						stroke-width="1.6"
 						stroke-dasharray="4 4"
-						opacity="0.7"
+						opacity="0.55"
 					/>
 				{/each}
 
 				<!-- Top half: Raw individual dots so the box plot isn't a mystery -->
 				{#if showDotsOnBox}
-					<text class="box-zone-label" x="0" y="34">RAW OBSERVATIONS (EACH DOT = 1 VALUE)</text>
+					<text class="box-zone-label" x="0" y="28">RAW OBSERVATIONS (EACH DOT = 1 VALUE)</text>
 					{#each activeDataset.values as v, i}
-						{@const jitterY = 66 + ((i * 29) % 42)}
+						{@const jitterY = 54 + ((i * 29) % 42)}
 						{@const isOut = v < fiveNum.lowerFence || v > fiveNum.upperFence}
 						<circle
 							cx={x1D(v)}
@@ -337,7 +368,7 @@
 				{/if}
 
 				<!-- Bottom half: Box Plot -->
-				<text class="box-zone-label" x="0" y="160">
+				<text class="box-zone-label" x="0" y="136">
 					BOX PLOT (MIDDLE 50% INSIDE THE BOX · WHISKERS TO 1.5&times;IQR)
 				</text>
 				<!-- Whisker line -->
@@ -353,25 +384,25 @@
 				<line
 					x1={x1D(fiveNum.whiskerLow)}
 					x2={x1D(fiveNum.whiskerLow)}
-					y1="194"
-					y2="230"
+					y1="196"
+					y2="228"
 					stroke="#232f3e"
 					stroke-width="2.5"
 				/>
 				<line
 					x1={x1D(fiveNum.whiskerHigh)}
 					x2={x1D(fiveNum.whiskerHigh)}
-					y1="194"
-					y2="230"
+					y1="196"
+					y2="228"
 					stroke="#232f3e"
 					stroke-width="2.5"
 				/>
 				<!-- IQR Box -->
 				<rect
-					x={x1D(fiveNum.q1)}
-					y="182"
-					width={Math.max(4, x1D(fiveNum.q3) - x1D(fiveNum.q1))}
-					height="60"
+					x={q1X}
+					y="184"
+					width={Math.max(4, q3X - q1X)}
+					height="56"
 					fill="#7c5aed"
 					fill-opacity="0.22"
 					stroke="#232f3e"
@@ -379,10 +410,10 @@
 				/>
 				<!-- Median Bar -->
 				<line
-					x1={x1D(fiveNum.median)}
-					x2={x1D(fiveNum.median)}
-					y1="182"
-					y2="242"
+					x1={medX}
+					x2={medX}
+					y1="184"
+					y2="240"
 					stroke="#007faa"
 					stroke-width="4"
 				/>
@@ -397,19 +428,57 @@
 						stroke="#232f3e"
 						stroke-width="1.6"
 					/>
-					<text class="highlight-text" x={x1D(outVal)} y="192" text-anchor="middle">
-						OUTLIER
-					</text>
 				{/each}
+				{#if lowOutliers.length > 0}
+					{@const lowMidX = (x1D(lowOutliers[0]) + x1D(lowOutliers[lowOutliers.length - 1])) / 2}
+					<text
+						class="highlight-text"
+						x={Math.max(46, Math.min(innerW - 46, lowMidX))}
+						y="192"
+						text-anchor="middle"
+					>
+						{lowOutliers.length === 1 ? 'OUTLIER' : `OUTLIERS (${lowOutliers.length})`}
+					</text>
+				{/if}
+				{#if highOutliers.length > 0}
+					{@const highMidX = (x1D(highOutliers[0]) + x1D(highOutliers[highOutliers.length - 1])) / 2}
+					<text
+						class="highlight-text"
+						x={Math.max(46, Math.min(innerW - 46, highMidX))}
+						y="192"
+						text-anchor="middle"
+					>
+						{highOutliers.length === 1 ? 'OUTLIER' : `OUTLIERS (${highOutliers.length})`}
+					</text>
+				{/if}
 
-				<!-- Quartile direct labels -->
-				<text class="axis-text" x={x1D(fiveNum.q1)} y="264" text-anchor="middle" font-weight="700">
+				<!-- Quartile tick connectors + adaptive direct labels -->
+				<line x1={q1X} x2={q1X} y1="240" y2="248" stroke="#7c5aed" stroke-width="1.8" />
+				<line x1={q3X} x2={q3X} y1="240" y2="248" stroke="#7c5aed" stroke-width="1.8" />
+				<text
+					class="axis-text"
+					x={narrowBox ? (q1FitsLeft ? q1X - 4 : Math.max(0, q1X)) : q1X}
+					y="264"
+					text-anchor={narrowBox ? (q1FitsLeft ? 'end' : 'start') : 'middle'}
+					font-weight="700"
+				>
 					Q1: {fiveNum.q1.toFixed(1)}
 				</text>
-				<text class="highlight-text" x={x1D(fiveNum.median)} y="174" text-anchor="middle">
+				<text
+					class="highlight-text"
+					x={Math.max(54, Math.min(innerW - 54, medX))}
+					y="168"
+					text-anchor="middle"
+				>
 					MEDIAN {fiveNum.median.toFixed(1)}
 				</text>
-				<text class="axis-text" x={x1D(fiveNum.q3)} y="264" text-anchor="middle" font-weight="700">
+				<text
+					class="axis-text"
+					x={narrowBox ? (q1FitsLeft ? q3X + 4 : Math.max(q3X + 4, q1X + 86)) : q3X}
+					y="264"
+					text-anchor={narrowBox ? 'start' : 'middle'}
+					font-weight="700"
+				>
 					Q3: {fiveNum.q3.toFixed(1)}
 				</text>
 
@@ -570,6 +639,14 @@
 		font-weight: 700;
 		letter-spacing: 0.6px;
 		fill: #465464;
+	}
+
+	.baseline-badge-text {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		fill: #005276;
 	}
 
 	.bar-rect {

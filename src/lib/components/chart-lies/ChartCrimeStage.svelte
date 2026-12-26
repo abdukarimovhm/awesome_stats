@@ -216,9 +216,37 @@
 					stroke={trunc.yMin > 0 ? '#df2a5d' : '#007faa'}
 					stroke-width="3"
 				/>
-				<text class="highlight-text" x={innerW - 6} y={innerH - 10} text-anchor="end">
-					{trunc.yMin === 0 ? 'BASELINE = 0% (HONEST)' : `CROPPED AT ${trunc.yMin.toFixed(0)}%`}
-				</text>
+				<!-- Non-overlapping baseline badge in top margin -->
+				{@const isHonestBase = trunc.yMin === 0}
+				{@const badgeW = isHonestBase ? 214 : 168}
+				<g transform={`translate(${innerW - badgeW}, -42)`}>
+					<rect
+						x="0"
+						y="0"
+						width={badgeW}
+						height="24"
+						rx="2"
+						fill={isHonestBase ? 'rgba(0, 127, 170, 0.1)' : 'rgba(223, 42, 93, 0.1)'}
+						stroke={isHonestBase ? '#007faa' : '#df2a5d'}
+						stroke-width="1.5"
+					/>
+					<line
+						x1="10"
+						x2="24"
+						y1="12"
+						y2="12"
+						stroke={isHonestBase ? '#007faa' : '#df2a5d'}
+						stroke-width="3"
+					/>
+					<text
+						class="baseline-badge-text"
+						class:baseline-badge-text--cropped={!isHonestBase}
+						x="32"
+						y="16"
+					>
+						{isHonestBase ? 'BASELINE = 0% (HONEST)' : `CROPPED AT ${trunc.yMin.toFixed(0)}%`}
+					</text>
+				</g>
 
 				<line class="axis-line" x1="0" x2="0" y1="0" y2={innerH} />
 				<text class="axis-label" x={innerW / 2} y={innerH + 46} text-anchor="middle">
@@ -493,5 +521,17 @@
 		height: auto;
 		display: block;
 		overflow: visible;
+	}
+
+	.baseline-badge-text {
+		font-family: var(--font-mono);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		fill: #005276;
+	}
+
+	.baseline-badge-text--cropped {
+		fill: #9b1239;
 	}
 </style>
