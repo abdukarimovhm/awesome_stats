@@ -230,7 +230,7 @@
 		<div class="scrolly-container">
 			<div class="steps-container">
 				<Scrolly bind:value={scrollStep}>
-					<div class="step" class:active={scrollStep === 0}>
+					<div class="step" class:active={scrollStep === 0} data-step="0">
 						<div class="step-content">
 							<p class="step-kicker">CHART 1 OF 5 &middot; ONE NUMBER</p>
 							<h3>Start Honest: The Dot Plot</h3>
@@ -246,7 +246,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 1}>
+					<div class="step" class:active={scrollStep === 1} data-step="1">
 						<div class="step-content">
 							<p class="step-kicker">CHART 2 OF 5 &middot; CATEGORIES</p>
 							<h3>Comparing Groups: The Bar Chart</h3>
@@ -263,7 +263,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 2}>
+					<div class="step" class:active={scrollStep === 2} data-step="2">
 						<div class="step-content">
 							<p class="step-kicker">CHART 3 OF 5 &middot; OVERALL SHAPE</p>
 							<h3>Seeing the Shape: The Histogram</h3>
@@ -294,7 +294,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 3}>
+					<div class="step" class:active={scrollStep === 3} data-step="3">
 						<div class="step-content">
 							<p class="step-kicker">CHART 4 OF 5 &middot; COMPACT SUMMARY</p>
 							<h3>The 5-Number X-Ray: The Box Plot</h3>
@@ -312,7 +312,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 4}>
+					<div class="step" class:active={scrollStep === 4} data-step="4">
 						<div class="step-content">
 							<p class="step-kicker">CHART 5 OF 5 &middot; TWO NUMBERS</p>
 							<h3>Connecting Two Variables: The Scatterplot</h3>

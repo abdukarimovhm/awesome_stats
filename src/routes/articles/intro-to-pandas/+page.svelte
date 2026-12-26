@@ -667,7 +667,7 @@
 
 	.charts-container {
 		position: sticky;
-		top: 8%;
+		top: 8vh;
 		width: 56%;
 		margin-right: 3%;
 		padding-top: 0.5rem;
@@ -915,7 +915,7 @@
 		}
 
 		.charts-container {
-			top: 3%;
+			top: 0.75rem;
 			width: 96%;
 			margin: auto;
 			background: rgba(241, 243, 243, 0.96);

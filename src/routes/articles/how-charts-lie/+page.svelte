@@ -249,7 +249,7 @@
 		<div class="scrolly-container">
 			<div class="steps-container">
 				<Scrolly bind:value={scrollStep}>
-					<div class="step" class:active={scrollStep === 0}>
+					<div class="step" class:active={scrollStep === 0} data-step="0">
 						<div class="step-content">
 							<p class="step-kicker">TRICK 1 OF 5 &middot; HUFF’S “GEE-WHIZ” GRAPH</p>
 							<h3>Chop Off the Bottom of the Y-Axis</h3>
@@ -279,7 +279,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 1}>
+					<div class="step" class:active={scrollStep === 1} data-step="1">
 						<div class="step-content">
 							<p class="step-kicker">TRICK 2 OF 5 &middot; SQUARED GEOMETRY</p>
 							<h3>Scale Bubbles by Radius Instead of Area</h3>
@@ -313,7 +313,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 2}>
+					<div class="step" class:active={scrollStep === 2} data-step="2">
 						<div class="step-content">
 							<p class="step-kicker">TRICK 3 OF 5 &middot; FAKE CORRELATION</p>
 							<h3>Two Independent Y-Axes on One Chart</h3>
@@ -343,7 +343,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 3}>
+					<div class="step" class:active={scrollStep === 3} data-step="3">
 						<div class="step-content">
 							<p class="step-kicker">TRICK 4 OF 5 &middot; ZOOMING IN TO SPIN A STORY</p>
 							<h3>Cherry-Pick the Start &amp; End Dates</h3>
@@ -387,7 +387,7 @@
 						</div>
 					</div>
 
-					<div class="step" class:active={scrollStep === 4}>
+					<div class="step" class:active={scrollStep === 4} data-step="4">
 						<div class="step-content">
 							<p class="step-kicker">TRICK 5 OF 5 &middot; HIDING SHAPE WITH BINS</p>
 							<h3>Erase a Gap with Bad Histogram Bins</h3>

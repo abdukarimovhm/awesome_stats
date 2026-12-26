@@ -250,3 +250,29 @@ for (const page of builtPages) {
 }
 
 console.log(`✓ Static site link audit passed (${builtPages.length} pages, ${checkedLinks} internal refs verified)`);
+
+// ============================================================
+// 4. SCROLLYTELLING & STICKY-POSITION REGRESSION GUARDS
+// ============================================================
+const appCss = readFileSync(join(ROOT, 'src', 'app.css'), 'utf-8');
+const bodyBlockMatch = appCss.match(/body\s*\{[^}]*\}/);
+assert.ok(bodyBlockMatch, 'Expected body {} rule in src/app.css');
+assert.ok(
+	!/overflow(?:-x)?\s*:\s*hidden/.test(bodyBlockMatch[0]),
+	'src/app.css body {} must NOT use overflow-x: hidden (breaks position: sticky in scrollytelling). Use overflow-x: clip instead.'
+);
+
+let scrollyPagesChecked = 0;
+for (const page of builtPages) {
+	if (!page.includes(`${join('build', 'articles')}`)) continue;
+	const html = readFileSync(page, 'utf-8');
+	if (!html.includes('id="scrolly"')) continue;
+	const stepMatches = html.match(/data-step="\d+"/g) ?? [];
+	assert.ok(
+		stepMatches.length >= 4,
+		`Scrolly page ${page} has only ${stepMatches.length} data-step attributes (expected >= 4)`
+	);
+	scrollyPagesChecked += 1;
+}
+assert.ok(scrollyPagesChecked >= 5, `Expected >= 5 scrolly article pages, checked ${scrollyPagesChecked}`);
+console.log(`✓ Scrollytelling & sticky-CSS regression guards passed across ${scrollyPagesChecked} lessons`);

@@ -469,7 +469,7 @@
 
 	.charts-container {
 		position: sticky;
-		top: 12%;
+		top: 10vh;
 		width: 52%;
 		margin-right: 4%;
 	}
@@ -581,7 +581,7 @@
 			flex-direction: column-reverse;
 		}
 		.charts-container {
-			top: 5%;
+			top: 0.75rem;
 			width: 95%;
 			margin: auto;
 			background: rgba(241, 243, 243, 0.94);
