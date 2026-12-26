@@ -43,6 +43,11 @@ jobs:
           BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '' || format('/{0}', github.event.repository.name) }}
         run: pnpm run build
 
+      - name: Verify math invariants, notebooks & built links
+        env:
+          BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '' || format('/{0}', github.event.repository.name) }}
+        run: pnpm run verify
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

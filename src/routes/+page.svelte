@@ -4,6 +4,7 @@
 	import { annotate } from 'rough-notation';
 	import { ARTICLES, CURRICULUM_ACTS } from '$lib/data/articles';
 	import { MLU_ARTICLES } from '$lib/data/mluArticles';
+	import { progressStore } from '$lib/stores/progress.svelte';
 	import ArticlePreviewSvg from '$lib/components/ArticlePreviewSvg.svelte';
 
 	let subtitleEl: HTMLHeadingElement | undefined = $state();
@@ -20,6 +21,7 @@
 	}
 
 	onMount(() => {
+		progressStore.hydrate();
 		const a1 = subtitleEl
 			? annotate(subtitleEl, {
 					type: 'highlight',
@@ -236,6 +238,9 @@
 							<p class="article-kicker">
 								{article.stepOrder === 0 ? 'CODE BRIDGE' : `STEP ${formatStep(article.stepOrder)}`}
 								&middot; {article.libraries.join(' · ')}
+								{#if progressStore.isCompleted(article.slug)}
+									<span class="done-inline-tag">&#10003; DONE</span>
+								{/if}
 							</p>
 							<p class="article-description">{article.subtitle}</p>
 							<a href={`${base}/articles/${article.slug}/`} class="content-button">Dive In.</a>
@@ -277,7 +282,11 @@
 											<a href={`${base}/articles/${item.slug}/`} class="upcoming-live-link">
 												<strong>{item.title}</strong>
 											</a>
-											<span class="live-tag">LIVE</span>
+											{#if progressStore.isCompleted(item.slug)}
+												<span class="live-tag live-tag--done">&#10003; DONE</span>
+											{:else}
+												<span class="live-tag">LIVE</span>
+											{/if}
 										{:else}
 											<strong>{item.title}</strong>
 										{/if}
@@ -769,6 +778,21 @@
 		background: rgba(15, 118, 110, 0.1);
 		padding: 0 5px;
 		margin-left: 0.4rem;
+		vertical-align: middle;
+	}
+
+	.live-tag--done,
+	.done-inline-tag {
+		display: inline-block;
+		font-family: var(--font-mono);
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: 0.6px;
+		color: #ffffff;
+		background: #0f766e;
+		border: 1px solid #0f766e;
+		padding: 1px 6px;
+		margin-left: 0.45rem;
 		vertical-align: middle;
 	}
 

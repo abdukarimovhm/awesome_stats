@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Scrolly from '$lib/components/Scrolly.svelte';
 	import Resources from '$lib/components/Resources.svelte';
+	import VisualChallenge from '$lib/components/VisualChallenge.svelte';
 	import CodeSandbox from '$lib/components/CodeSandbox.svelte';
 	import NotebookActions from '$lib/components/NotebookActions.svelte';
 	import ChartCrimeStage from '$lib/components/chart-lies/ChartCrimeStage.svelte';
@@ -392,8 +393,8 @@
 							<h3>Erase a Gap with Bad Histogram Bins</h3>
 							<p>
 								Even an honest zero-baseline histogram can mislead if someone picks lazy bins. Look
-								at the blue rug ticks along the x-axis: there is a huge empty gap between
-								<code>32</code> and <code>57</code> (two totally separate groups!).
+								at the blue rug ticks along the x-axis: there is a wide empty gap between
+								<code>39</code> and <code>54</code> (two totally separate groups!).
 							</p>
 							<p>
 								At <code>3 bins</code>, that valley vanishes completely. Slide up to
@@ -699,12 +700,14 @@
 		/>
 	</section>
 
+	<VisualChallenge slug="how-charts-lie" />
+
 	<Resources
 		{references}
 		nextLesson={{
-			label: 'Act 1 Complete · Continue Along the Path',
-			title: 'View the Full 4-Act Roadmap & 14-Book Reading List',
-			href: `${base}/guide/`
+			label: 'Act 1 Complete · Jump to Act 3 · Step 06 (Live Now)',
+			title: 'The Central Limit Theorem & Sampling Distributions',
+			href: `${base}/articles/central-limit-theorem/`
 		}}
 	/>
 </div>

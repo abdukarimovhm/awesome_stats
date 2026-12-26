@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { base } from '$app/paths';
 	import Logo from '$lib/components/Logo.svelte';
 	import Resources from '$lib/components/Resources.svelte';
@@ -10,8 +11,16 @@
 		SKEPTIC_CHECKLIST,
 		type BookTierId
 	} from '$lib/data/books';
+	import { progressStore } from '$lib/stores/progress.svelte';
 
 	let selectedTier = $state<'all' | BookTierId>('all');
+
+	const publishedSlugs = ARTICLES.filter((a) => a.status === 'published').map((a) => a.slug);
+	const completedLiveCount = $derived(progressStore.completedCount(publishedSlugs));
+
+	onMount(() => {
+		progressStore.hydrate();
+	});
 
 	const filteredBooks = $derived(
 		selectedTier === 'all'
@@ -221,6 +230,17 @@
 				ever touching bell curves, p-values, or fitting a line.
 			</p>
 
+			{#if progressStore.hydrated}
+				<div class="progress-strip">
+					<span class="progress-strip-label">
+						YOUR LOCAL PROGRESS: <strong>{completedLiveCount} / {publishedSlugs.length}</strong> LIVE LESSONS COMPLETED
+					</span>
+					<span class="progress-strip-hint">
+						Saved privately in this browser via each lesson’s “Test Your Eye” check-in.
+					</span>
+				</div>
+			{/if}
+
 			<div class="acts-stack">
 				{#each CURRICULUM_ACTS as act}
 					{@const items = articlesForAct(act.id)}
@@ -242,7 +262,13 @@
 											class="status-label"
 											class:status-label--live={item.status === 'published'}
 										>
-											{item.status === 'published' ? 'LIVE' : 'PLANNED'}
+											{#if item.status === 'published' && progressStore.isCompleted(item.slug)}
+												&#10003; DONE
+											{:else if item.status === 'published'}
+												LIVE
+											{:else}
+												PLANNED
+											{/if}
 										</span>
 									</div>
 
@@ -595,6 +621,33 @@
 	}
 
 	/* 4-Act Roadmap */
+	.progress-strip {
+		max-width: 960px;
+		margin: 1.5rem auto 0;
+		padding: 0.7rem 1rem;
+		background: var(--white);
+		border: 2px solid var(--squidink);
+		border-left: 6px solid #0f766e;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.4rem 1rem;
+	}
+
+	.progress-strip-label {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--squidink);
+	}
+
+	.progress-strip-hint {
+		font-size: 13.5px;
+		color: #465464;
+	}
+
 	.acts-stack {
 		max-width: 960px;
 		margin: 2rem auto 0;

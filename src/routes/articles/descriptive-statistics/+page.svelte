@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Scrolly from '$lib/components/Scrolly.svelte';
 	import Resources from '$lib/components/Resources.svelte';
+	import VisualChallenge from '$lib/components/VisualChallenge.svelte';
 	import CodeSandbox from '$lib/components/CodeSandbox.svelte';
 	import NotebookActions from '$lib/components/NotebookActions.svelte';
 	import DescriptiveChart from '$lib/components/descriptive/DescriptiveChart.svelte';
@@ -267,10 +268,10 @@
 			A Visual Introduction To Center, Spread, Outliers &amp; Shape — With Python &amp; pandas
 		</h2>
 		<h3 id="intro__date">
-			Lesson 1 &middot;
-			<a href={`${base}/articles/intro-to-pandas/`}>&larr; Lesson 0: Intro to pandas</a>
-			&middot; Inspired by
-			<a href="https://mlu-explain.github.io/" target="_blank" rel="noreferrer">MLU-Explain</a>
+			Act 1 &middot; Step 02 &middot;
+			<a href={`${base}/articles/reading-charts-and-shapes/`}>&larr; Step 01: Reading Charts</a>
+			&middot;
+			<a href={`${base}/articles/intro-to-pandas/`}>Code Bridge 00: pandas</a>
 		</h3>
 
 		<NotebookActions
@@ -791,12 +792,14 @@
 		</div>
 	</section>
 
+	<VisualChallenge slug="descriptive-statistics" />
+
 	<Resources
 		references={REFERENCES}
 		nextLesson={{
-			label: 'Up Next · Lesson 2',
-			title: 'The Central Limit Theorem & Sampling Distributions',
-			href: `${base}/articles/central-limit-theorem/`
+			label: 'Up Next · Act 1 · Step 03',
+			title: 'How Charts Lie (and How to Spot It)',
+			href: `${base}/articles/how-charts-lie/`
 		}}
 	/>
 </div>

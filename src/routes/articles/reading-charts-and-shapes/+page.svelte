@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Scrolly from '$lib/components/Scrolly.svelte';
 	import Resources from '$lib/components/Resources.svelte';
+	import VisualChallenge from '$lib/components/VisualChallenge.svelte';
 	import CodeSandbox from '$lib/components/CodeSandbox.svelte';
 	import NotebookActions from '$lib/components/NotebookActions.svelte';
 	import ChartToolkitStage from '$lib/components/charts/ChartToolkitStage.svelte';
@@ -501,6 +502,8 @@
 			onDownloadCsv={labMode === 'bar' || labMode === 'scatter' ? undefined : handleDownloadLabCsv}
 		/>
 	</section>
+
+	<VisualChallenge slug="reading-charts-and-shapes" />
 
 	<Resources
 		{references}

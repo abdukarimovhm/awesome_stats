@@ -51,10 +51,10 @@ export const NOISY_METRIC_36M: MonthlyMetric[] = [
 	value
 }));
 
-// Clearly bimodal sample (36 values): Group A around 18-30, Group B around 60-76
+// Clearly bimodal sample (36 values): Group A around 16-38, empty valley 39-54, Group B around 55-77
 export const BINNING_SAMPLE: number[] = [
-	16, 18, 19, 20, 21, 21, 22, 23, 23, 24, 24, 25, 25, 26, 27, 28, 29, 31, 58, 60, 61, 62, 63, 64,
-	64, 65, 66, 66, 67, 68, 69, 70, 71, 72, 74, 77
+	16, 18, 19, 20, 21, 22, 23, 24, 24, 25, 26, 27, 28, 29, 31, 34, 37, 38, 55, 56, 58, 60, 61, 62,
+	63, 64, 65, 66, 66, 67, 68, 69, 70, 72, 74, 77
 ];
 
 export interface TruncatedMetrics {

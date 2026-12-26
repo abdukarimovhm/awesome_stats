@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Scrolly from '$lib/components/Scrolly.svelte';
 	import Resources from '$lib/components/Resources.svelte';
+	import VisualChallenge from '$lib/components/VisualChallenge.svelte';
 	import CodeSandbox from '$lib/components/CodeSandbox.svelte';
 	import NotebookActions from '$lib/components/NotebookActions.svelte';
 	import CltStage from '$lib/components/clt/CltStage.svelte';
@@ -149,10 +150,10 @@
 			Why Averages of Messy, Skewed Data Converge To A Bell Curve — Verified In pandas &amp; SciPy
 		</h2>
 		<h3 id="intro__date">
-			Lesson 2 &middot;
-			<a href={`${base}/articles/descriptive-statistics/`}
-				>&larr; Back to Lesson 1: Descriptive Statistics</a
-			>
+			Act 3 &middot; Step 06 &middot;
+			<a href={`${base}/articles/how-charts-lie/`}>&larr; Step 03: How Charts Lie</a>
+			&middot;
+			<a href={`${base}/guide/`}>Visual Learning Guide</a>
 		</h3>
 
 		<NotebookActions
@@ -391,7 +392,16 @@
 		</div>
 	</section>
 
-	<Resources references={REFERENCES} />
+	<VisualChallenge slug="central-limit-theorem" />
+
+	<Resources
+		references={REFERENCES}
+		nextLesson={{
+			label: 'Explore Next · Hosted Machine Learning Track',
+			title: '14 Interactive Amazon MLU-Explain ML Visual Essays',
+			href: `${base}/#mlu-section`
+		}}
+	/>
 </div>
 
 <style>

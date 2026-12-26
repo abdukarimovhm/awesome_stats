@@ -3,6 +3,7 @@
 	import Logo from '$lib/components/Logo.svelte';
 	import Scrolly from '$lib/components/Scrolly.svelte';
 	import Resources from '$lib/components/Resources.svelte';
+	import VisualChallenge from '$lib/components/VisualChallenge.svelte';
 	import CodeSandbox from '$lib/components/CodeSandbox.svelte';
 	import NotebookActions from '$lib/components/NotebookActions.svelte';
 	import DataFrameStage, { type StageMode } from '$lib/components/pandas/DataFrameStage.svelte';
@@ -181,8 +182,8 @@
 			A Visual Bridge From Python Lists &amp; Basic Stats To Idiomatic DataFrames
 		</h2>
 		<h3 id="intro__date">
-			Lesson 0 &middot; Prerequisite for Python &amp; Stats Readers &middot; Inspired by
-			<a href="https://mlu-explain.github.io/" target="_blank" rel="noreferrer">MLU-Explain</a>
+			Code Bridge 00 &middot; Optional Python Setup &middot;
+			<a href={`${base}/guide/`}>Visual Learning Guide</a>
 		</h3>
 
 		<NotebookActions
@@ -580,17 +581,21 @@
 		<br />
 		<p class="body-text">
 			<span class="bold">Ready for statistics?</span> Now that you can slice, vectorize, group, and
-			handle <code>NaN</code> values fluently in pandas, you have every tool needed for
-			<a href={`${base}/articles/descriptive-statistics/`}>Lesson 1: Descriptive Statistics</a>.
+			handle <code>NaN</code> values fluently in pandas, jump into Act 1 starting with
+			<a href={`${base}/articles/reading-charts-and-shapes/`}>Step 01: Reading Charts &amp; Shapes</a
+			> (or head straight to
+			<a href={`${base}/articles/descriptive-statistics/`}>Step 02: Descriptive Statistics</a>).
 		</p>
 	</section>
+
+	<VisualChallenge slug="intro-to-pandas" />
 
 	<Resources
 		references={REFERENCES}
 		nextLesson={{
-			label: 'Up Next · Lesson 1',
-			title: 'Descriptive Statistics: Center, Spread & Shape',
-			href: `${base}/articles/descriptive-statistics/`
+			label: 'Up Next · Act 1 · Step 01',
+			title: 'Reading Charts & Shapes: Your Visual Toolkit',
+			href: `${base}/articles/reading-charts-and-shapes/`
 		}}
 	/>
 </div>

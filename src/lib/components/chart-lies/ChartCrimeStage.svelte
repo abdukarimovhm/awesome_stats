@@ -443,7 +443,7 @@
 					<text class="axis-text" x={xBin(t)} y={innerH + 26} text-anchor="middle">{t}</text>
 				{/each}
 				<text class="axis-label" x={innerW / 2} y={innerH + 48} text-anchor="middle">
-					BLUE RUG TICKS SHOW THE TRUE GAP (32–57) EVEN WHEN FEW BINS HIDE IT
+					BLUE RUG TICKS SHOW THE TRUE GAP (39–54) EVEN WHEN 3 BINS HIDE IT
 				</text>
 			{/if}
 		</g>
