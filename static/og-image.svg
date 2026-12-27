@@ -15,21 +15,21 @@
   <rect x="28" y="28" width="1144" height="14" fill="#fc6a49" />
 
   <!-- Left Column: Brand + Title + Description -->
-  <!-- Logo Mark -->
-  <g transform="translate(80, 96)">
-    <rect x="0" y="0" width="56" height="56" fill="#ffffff" stroke="#232f3e" stroke-width="4" />
-    <rect x="9" y="33" width="7" height="15" fill="#232f3e" />
-    <rect x="20" y="22" width="7" height="26" fill="#232f3e" />
-    <rect x="31" y="11" width="7" height="37" fill="#fc6a49" />
-    <rect x="42" y="26" width="7" height="22" fill="#232f3e" />
+  <!-- Wordmark: histogram highlight behind STATS (matches Wordmark.svelte) -->
+  <g>
+    <rect x="396.9" y="141.5" width="35.1" height="17.0" fill="#fda58f" />
+    <rect x="434.1" y="125.5" width="35.1" height="33.0" fill="#fda58f" />
+    <rect x="471.2" y="102.5" width="37.9" height="56.0" fill="#fda58f" />
+    <rect x="511.1" y="116.5" width="35.1" height="42.0" fill="#fda58f" />
+    <rect x="548.1" y="135.5" width="35.1" height="23.0" fill="#fda58f" />
+    <text y="142" font-family="Archivo Black, Arial Black, sans-serif" font-size="50" fill="#232f3e">
+      <tspan x="80" letter-spacing="1">AWESOME</tspan>
+      <tspan x="395.9 433.1 470.2 510.1 547.1">STATS</tspan>
+    </text>
   </g>
 
-  <text x="156" y="140" font-family="Helvetica Neue, Arial Black, sans-serif" font-weight="900" font-size="44" letter-spacing="2" fill="#232f3e">
-    AWESOME ST<tspan fill="#fc6a49">AT</tspan>S
-  </text>
-
   <!-- Highlight bar behind headline -->
-  <rect x="78" y="200" width="540" height="44" fill="#fc6a49" fill-opacity="0.34" />
+  <rect x="72" y="200" width="588" height="44" fill="#fc6a49" fill-opacity="0.34" />
   <text x="80" y="232" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="34" fill="#232f3e">
     Visual Statistics + Python &amp; pandas
   </text>

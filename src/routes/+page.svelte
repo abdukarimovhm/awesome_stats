@@ -6,6 +6,7 @@
 	import { MLU_ARTICLES } from '$lib/data/mluArticles';
 	import { progressStore } from '$lib/stores/progress.svelte';
 	import ArticlePreviewSvg from '$lib/components/ArticlePreviewSvg.svelte';
+	import Wordmark from '$lib/components/Wordmark.svelte';
 
 	let subtitleEl: HTMLHeadingElement | undefined = $state();
 	let segueEl: HTMLParagraphElement | undefined = $state();
@@ -83,20 +84,7 @@
 			<div class="wrapper">
 				<div id="intro-container">
 					<div id="intro-text">
-						<span class="intro-icon-container">
-							<span class="icon">
-								<svg width="54" height="54" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-									<rect x="2" y="2" width="32" height="32" stroke="#232f3e" stroke-width="2.4" />
-									<rect x="7" y="21" width="4" height="9" fill="#232f3e" />
-									<rect x="13" y="14" width="4" height="16" fill="#232f3e" />
-									<rect x="19" y="8" width="4" height="22" fill="#fc6a49" />
-									<rect x="25" y="17" width="4" height="13" fill="#232f3e" />
-								</svg>
-							</span>
-							<span class="text">
-								<h1>AWESOME ST<span id="ai">AT</span>S</h1>
-							</span>
-						</span>
+						<h1 class="intro-wordmark"><Wordmark size="lg" /></h1>
 
 						<h3 class="subtitle" bind:this={subtitleEl}>
 							Visual explanations of core statistics with Python &amp; pandas
@@ -454,25 +442,12 @@
 		text-align: left;
 	}
 
-	.intro-icon-container {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.9rem;
-		margin-bottom: 0.5rem;
-	}
-
-	.text h1 {
-		font-size: 2.55rem;
-		font-family: var(--font-heavy);
+	.intro-wordmark {
+		--wordmark-bar: var(--coral-home);
+		font-size: 3.75rem;
+		font-weight: 400;
 		color: #232f3e;
-		letter-spacing: 1px;
-		margin: 0;
-		line-height: 1.1;
-	}
-
-	#ai {
-		font-family: var(--font-heavy);
-		color: #fc6a49;
+		margin: 0 0 1.5rem;
 	}
 
 	.subtitle {
@@ -898,8 +873,8 @@
 		#image-container {
 			display: none;
 		}
-		.text h1 {
-			font-size: 2rem;
+		.intro-wordmark {
+			font-size: 2.9rem;
 		}
 		.articles-container {
 			grid-template-columns: 100%;

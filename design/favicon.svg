@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+	<title>Awesome Stats</title>
+	<rect width="36" height="36" fill="#232f3e" />
+	<g transform="translate(3.6 3.6) scale(.8)">
+		<path d="M13.9 20.2h8.2L24.5 26.6H11.5z" fill="#fc6a49" />
+		<path d="M12.4 4h11.2L34.4 32h-9L18 11.6 10.6 32h-9z" fill="#fff" />
+	</g>
+</svg>

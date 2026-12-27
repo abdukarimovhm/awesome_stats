@@ -75,7 +75,7 @@ MLU-Explain uses **Amazon Ember Display Heavy** (display/headers), **Amazon Embe
 - `--font-mono`: `'IBM Plex Mono', monospace` (for code blocks, data values, SVG ticks, and `.highlight-text`)
 
 ### Type Scale (Exact Reference Measurements)
-- **Homepage Title (`.text h1`)**: `2.5rem`, `--font-heavy`, `#232f3e`, with key letters accented in `#fc6a49` (e.g., `AWESOME ST<span class="accent">AT</span>S`).
+- **Homepage Title (`.intro-wordmark`)**: `<Wordmark size="lg" />` at `3.75rem` (`2.9rem` mobile), `--font-heavy`, `#232f3e`, stacked on two lines with a five-bar histogram highlight (60% tint of `--coral-home`) behind `STATS`.
 - **Homepage Subtitle (`.subtitle`)**: `1.4rem`, bold, wrapped in a **RoughNotation** `highlight` (`rgba(252, 106, 73, 0.4)`).
 - **Homepage Body & Card Descriptions**: `21px`, `line-height: 29px`, `letter-spacing: 0.1px`, weight `300`.
 - **Homepage Section Segue (`.section-segue`)**: `1.5rem`, wrapped in a **RoughNotation** `underline` (`rgba(252, 106, 73, 0.5)`).
@@ -100,7 +100,7 @@ MLU-Explain uses **Amazon Ember Display Heavy** (display/headers), **Amazon Embe
 2. **NO Top Navigation Bar.** Opens straight into `<section id="intro">`:
    - `min-height: 68vh`, centered inside `main { max-width: 1500px; margin: auto; }`.
    - `#intro-container`: `display: grid; grid-template-columns: 55% 42%; column-gap: 2rem; max-width: 72%; margin: auto; align-items: center;`.
-   - Left column: Small crisp geometric icon + uppercase brand wordmark, RoughNotation-highlighted subtitle, and 2 short crisp paragraphs explaining the project + explicit attribution to MLU-Explain.
+   - Left column: Large histogram wordmark (no separate icon), RoughNotation-highlighted subtitle, and 2 short crisp paragraphs explaining the project + explicit attribution to MLU-Explain.
    - Right column (`#image-container`): Clean, bespoke line-art / technical whiteboard SVG illustration (hidden on `<606px` mobile).
 3. **Articles Section (`#articles-section`)**:
    - `max-width: 75%; margin: auto; padding-top: 3rem;`
@@ -121,7 +121,7 @@ MLU-Explain uses **Amazon Ember Display Heavy** (display/headers), **Amazon Embe
 
 Every article follows this exact vertical cadence on `--paper` (`#f1f3f3`) background:
 
-1. **`<Logo />`**: Minimal centered wordmark at the very top (`display: flex; justify-content: center; align-items: center; gap: 0.6rem; padding: 1rem 0;`) linking back to `/`. No full-width bar, no sticky header.
+1. **`<Logo />`**: Minimal centered wordmark at the very top linking back to `/`. Uses `<Wordmark size="sm" />`: one line at `20px`, with low histogram bars under `STATS` in a 60% tint of the lesson's accent color. No full-width bar, no sticky header.
 2. **`<Title />`**: Centered `max-width: 640px` block with giant uppercase `#intro-hed`, muted `#intro-sub`, and `#intro__date` (author / attribution line).
 3. **`<Intro />`**: Pure `600px` single-column editorial prose introducing the problem, core notation rendered via **KaTeX** (`katexify(tex, displayMode)`), variable bullet definitions, and inline hover tooltips (`[ℹ]` in `var(--primary)` showing `#232f3e` tooltip box on hover).
 4. **Scrollytelling Section (`#scrolly`)**:
