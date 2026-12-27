@@ -1,4 +1,9 @@
-# Awesome Stats — Visual Statistics + Python & pandas
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/wordmark-small-dark.svg">
+  <img src="design/wordmark-small.svg" alt="Awesome Stats" width="520">
+</picture>
+
+# Visual Statistics + Python & pandas
 
 **Live Site:** [abdukarimovhm.github.io/awesome_stats](https://abdukarimovhm.github.io/awesome_stats/) · **Visual Learning Guide & 14-Book Reading List:** [abdukarimovhm.github.io/awesome_stats/guide/](https://abdukarimovhm.github.io/awesome_stats/guide/)
 
